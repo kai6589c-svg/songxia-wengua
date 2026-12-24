@@ -65,7 +65,7 @@ chu:{
  ce:['Album',['','A picture album of the sixty-four hexagrams, with one painting and one note for each. There’s no casting to do. Leaf through it when you have a moment, and by and by you’ll be able to read your own.']],
  xia:['Chest',['','Everything you’ve asked is kept in here. Come back after a while, note what came of it, and see which words came true. It’s kept on this device only, so you won’t find it on another one.']],
  shan:['Descend',['','Nothing is cast here. There’s one sentence my master left, and a list of the books each method comes from. Read it, and then you can go down the mountain.']],
- jj:['Explain',['','If anything here puzzles you, press this. Every place has its own explanation.']],hui:['Gate',['','Back to the gate.']],yu:['Language',['','Read this in another language.']]},
+ jj:['Explain',['','If anything here puzzles you, press this. Every place has its own explanation.']],hui:['Gate',['','Back to the gate.']],yu:['Language',['','Read this in another language.']],yin:['Quiet',['','The zither, the flute and the clink of the coins all answer to this. Press it for quiet, and again to bring them back.']]},
 wu:{
  shi:['Yarrow',['How','Fifty stalks, divided eighteen times over, make one hexagram.'],['Strength','The oldest way, and the most solemn. Where you divide them is entirely up to your hand.'],['Limit','It takes time. Not for anything urgent.']],
  qian:['Coins',['How','Three coins, thrown six times. See which side lands up.'],['Strength','Simple and clear, and what most people use.'],['Limit','Too quick. Often you’ve finished before your mind is still.']],
@@ -123,7 +123,7 @@ liushuo:(z,wu,ts)=>`This year ${o.xing[z][0]} sits in the centre. ${wu==='中'?`
 yun:yy=>yy>=2024&&yy<2044?'We’re in the ninth age of the long cycle, from 2024 to 2043, when fire rules. As in the old charts, south is at the top.':'As in the old charts, south is at the top.',
 /* 单句 */
 t:{
-'去处':'Places','讲解':'Explain','语言':'Language','松下问卦':'Asking Beneath the Pines','讲解正文':'The explanation','明白了':'I see','合上':'Close',
+'去处':'Places','讲解':'Explain','语言':'Language','歇琴':'Quiet','听琴':'Listen','松下问卦':'Asking Beneath the Pines','讲解正文':'The explanation','明白了':'I see','合上':'Close',
 '病的事，听大夫的。卦只陪你静一静。':'For illness, listen to the doctor. The hexagram only keeps you company while you get quiet.',
 '官司的事，去问懂律的人。卦只看你怎么安心。':'For a lawsuit, ask someone who knows the law. The hexagram only looks at how you can be at ease.',
 '钱财的账，要自己算清。卦不替人担本钱。':'With money, do your own sums. The hexagram won’t stand behind your capital.',

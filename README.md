@@ -10,6 +10,8 @@ https://kai6589c-svg.github.io/songxia-wengua/
 - **易册**：六十四卦，一卦一幅画，一段批
 - **卦箧**：起过的卦收在这里，只存在看客自己的浏览器里；当时怎么想，后来如何，都可以写一句
 
+叩门以后有琴声、箫声，远处是松风流水；叩门、掷钱、分蓍草、成卦都有响动。全由网页当场算出来，没有用录音。点“歇琴”便静，记得住。
+
 有简体、繁體、English 三种，随浏览器的语言自动换，也可以自己挑。要指定一种，用这三个网址：
 
 - 简体：https://kai6589c-svg.github.io/songxia-wengua/zh/
@@ -18,7 +20,7 @@ https://kai6589c-svg.github.io/songxia-wengua/
 
 ## In English
 
-*Asking Beneath the Pines* is an I Ching reading set inside a Chinese ink scroll. Cast with yarrow stalks, three coins, plum blossom numerology or the finger count. There is also a feng shui compass, a daily almanac and an album of the 64 hexagrams. The site follows your browser's language, or go straight to the English version: https://kai6589c-svg.github.io/songxia-wengua/en/. Your readings stay in your own browser, and you can come back later to note what came of each one.
+*Asking Beneath the Pines* is an I Ching reading set inside a Chinese ink scroll. Cast with yarrow stalks, three coins, plum blossom numerology or the finger count. There is also a feng shui compass, a daily almanac and an album of the 64 hexagrams. The site follows your browser's language, or go straight to the English version: https://kai6589c-svg.github.io/songxia-wengua/en/. Your readings stay in your own browser, and you can come back later to note what came of each one. Knock, and there’s guqin and bamboo flute music with wind and water behind it, and the sound of coins and stalks as you cast. All of it is worked out in the browser, with no recordings. Press “Quiet” to turn it off.
 
 ## 说明
 

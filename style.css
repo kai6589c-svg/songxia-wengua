@@ -1,10 +1,10 @@
 /* 松下问卦：一卷旧绢。日夜同色，不分明暗 */
 /*字体始*/
 @font-face{font-family:WenKai;src:url(fonts/wenkai-0.woff2?v=55ba339b) format("woff2");font-display:swap;unicode-range:U+20,U+30-39,U+201C-201D,U+3000-3002,U+4E00-4E01,U+4E03,U+4E09,U+4E0B,U+4E0D,U+4E11,U+4E19,U+4E2D,U+4E59,U+4E5D,U+4E66,U+4E86,U+4E8B-4E8C,U+4E94,U+4EA5,U+4EBA,U+4F53,U+4F60,U+5165,U+516B,U+516D,U+518C,U+51AC,U+51C6,U+51E0,U+51FA,U+521D,U+524D,U+5341,U+5348,U+534A,U+5366,U+536F,U+5386,U+53BB,U+56DB,U+56DE,U+56FE,U+5750,U+58EC,U+591C,U+5B50,U+5B85,U+5B9A,U+5BB6,U+5BC5,U+5C31,U+5C71,U+5DF1,U+5DF3,U+5E08,U+5E73-5E74,U+5E9A,U+5EFF,U+620A,U+620C,U+6210,U+62E9,U+65E5-65E7,U+65F6,U+660F,U+6613,U+662F,U+6633,U+6661,U+6708-6709,U+672A,U+6765,U+6848,U+684C,U+6B63,U+7236,U+73B0,U+7532-7533,U+7678,U+7684,U+76D8,U+770B,U+7B80,U+7BA7,U+7E41,U+7F57,U+7FFB,U+814A,U+836F,U+8A00,U+8BF4,U+8D60,U+8F9B,U+8FB0,U+8FDB,U+9149,U+91C7,U+95EE,U+95F0,U+9685,U+98DF,U+9AD4,U+9E21,U+9E23,U+9EC4,U+FF01,U+FF0C,U+FF1A-FF1B,U+FF1F}
-@font-face{font-family:MaShan;src:url(fonts/mashan-0.woff2?v=252d50f9) format("woff2");font-display:swap;unicode-range:U+20,U+4E0B,U+4E66,U+4ECA,U+518C,U+524D,U+5366,U+5386,U+53E9,U+5C71,U+65E5,U+6613,U+677E,U+6848,U+76D8,U+7BA7,U+7F57,U+89E3,U+8A00,U+8BB2,U+8BED,U+95E8,U+95EE}
+@font-face{font-family:MaShan;src:url(fonts/mashan-0.woff2?v=c4f71c8e) format("woff2");font-display:swap;unicode-range:U+20,U+4E0B,U+4E66,U+4ECA,U+518C,U+524D,U+5366,U+5386,U+53E9,U+542C,U+5C71,U+65E5,U+6613,U+677E,U+6848,U+6B47,U+7434,U+76D8,U+7BA7,U+7F57,U+89E3,U+8A00,U+8BB2,U+8BED,U+95E8,U+95EE}
 @font-face{font-family:ZhiMang;src:url(fonts/zhimang.woff2?v=e4035276) format("woff2");font-display:swap;unicode-range:U+4E0A-4E0B,U+4E0D-4E0E,U+4E24,U+4E2D,U+4E3D,U+4E8E,U+4E91,U+4EA4,U+4F5C,U+5065,U+5165,U+517C,U+51FA,U+52BF,U+53BB,U+53EA,U+5728,U+5730,U+5764,U+5904,U+5929,U+594B,U+5B50,U+5C71,U+5E08,U+65E0,U+660E,U+6709,U+6728,U+677E,U+6B64,U+6C34,U+6CC9,U+6CFD,U+6D0A,U+6DF1,U+706B,U+706D,U+751F,U+7535,U+7686,U+77E5,U+7AE5,U+81EA,U+81F3,U+836F,U+884C,U+8A00,U+8FDD,U+91C7,U+95EE,U+9644,U+968F,U+96E8,U+96F7,U+98CE}
-@font-face{font-family:WenKaiF;src:url(fonts/wenkaif-0.woff2?v=aaa26d5f) format("woff2");font-display:swap;unicode-range:U+4F86,U+518A,U+554F,U+5716,U+5E2B,U+5E7E,U+63A1,U+64C7,U+6642,U+66C6,U+66F8,U+6E96,U+73FE,U+76E4,U+7BCB,U+7C21,U+7F85,U+81D8,U+820A,U+85E5,U+8AAA,U+9032,U+9418,U+958F,U+96DE,U+9CF4,U+9EC3}
-@font-face{font-family:Yuji;src:url(fonts/yuji-0.woff2?v=ffa2c3e5) format("woff2");font-display:swap;unicode-range:U+20,U+3001-3002,U+300A-300F,U+4E0B,U+4E0D,U+4E2D,U+4ECA,U+5366,U+53BB,U+53E9-53EA,U+554F,U+5728,U+5B50,U+5C71,U+5E2B,U+63A1,U+65E5,U+66C6,U+66F8,U+677E,U+6B64,U+6DF1,U+77E5,U+7AE5,U+85E5,U+8655,U+89E3,U+8A00,U+8A9E,U+8B1B,U+9580,U+96F2,U+FF01,U+FF0C,U+FF1A-FF1B,U+FF1F}
+@font-face{font-family:WenKaiF;src:url(fonts/wenkaif-0.woff2?v=d302f875) format("woff2");font-display:swap;unicode-range:U+4F86,U+518A,U+554F,U+5716,U+5E2B,U+5E7E,U+63A1,U+64C7,U+6642,U+66C6,U+66F8,U+6E96,U+73FE,U+76E4,U+7BCB,U+7C21,U+7F85,U+81D8,U+820A,U+85E5,U+8AAA,U+8D08,U+9032,U+9418,U+958F,U+96DE,U+9CF4,U+9EC3}
+@font-face{font-family:Yuji;src:url(fonts/yuji-0.woff2?v=02b40f57) format("woff2");font-display:swap;unicode-range:U+20,U+3001-3002,U+300A-300F,U+4E0B,U+4E0D,U+4E2D,U+4ECA,U+5366,U+53BB,U+53E9-53EA,U+554F,U+5728,U+5B50,U+5C71,U+5E2B,U+63A1,U+65E5,U+66C6,U+66F8,U+677E,U+6B47,U+6B64,U+6DF1,U+7434,U+77E5,U+7AE5,U+807D,U+85E5,U+8655,U+89E3,U+8A00,U+8A9E,U+8B1B,U+9580,U+96F2,U+FF01,U+FF0C,U+FF1A-FF1B,U+FF1F}
 @font-face{font-family:Alegreya;src:url(fonts/alegreya.woff2?v=177d2f7c) format("woff2");font-display:swap}
 @font-face{font-family:Alegreya;src:url(fonts/alegreyai.woff2?v=65272f44) format("woff2");font-display:swap;font-style:italic}
 @font-face{font-family:Fondamento;src:url(fonts/fondamento.woff2?v=a0a33da1) format("woff2");font-display:swap}
@@ -35,11 +35,11 @@ button,input,select,textarea{font:inherit;color:inherit}[hidden]{display:none!im
 /* 头一回进门：签底下各垂一句注 */
 .renj{display:none}.ren .renj{display:block;position:absolute;top:calc(100% + 11px);left:50%;translate:-50%;writing-mode:vertical-rl;padding:8px 5px 7px;font:16px/1.12 var(--k);letter-spacing:.05em;white-space:nowrap;color:var(--zhu);background:#efe5c5;border:1px solid rgba(142,36,19,.6);box-shadow:1px 2px 4px rgba(40,26,8,.22);animation:chui .4s .5s ease-out backwards}.ren .renj::before{content:"";position:absolute;bottom:100%;left:50%;height:11px;border-left:1.5px solid var(--zhu2)}
 #hui{position:absolute;z-index:4;top:var(--bian);right:max(14px,3vw);height:112px;font:22px/1 var(--t);letter-spacing:.06em;background:#2a3f42;color:#e4d7b3;border-color:#1c2c2e}
-body[data-v=men] #hui,body[data-v=men] #qian{display:none}body[data-v=men] #jj{left:max(14px,3vw)}body[data-v=men] #yu{left:calc(max(14px,3vw) + 50px)}
+body[data-v=men] #hui,body[data-v=men] #qian{display:none}body[data-v=men] #jj{left:max(14px,3vw)}body[data-v=men] #yu{left:calc(max(14px,3vw) + 50px)}body[data-v=men] #yin{left:calc(max(14px,3vw) + 93px)}
 
 /* 语言：青签一张，挨着讲解；点开是一张小笺，三种字各写各的 */
-#yu{position:absolute;z-index:4;top:var(--bian);left:calc(max(14px,3vw) + 352px);width:36px;height:72px;padding:0;display:grid;place-items:center;font:18px/1 var(--mo);color:#e4d7b3;background:linear-gradient(#1c2e30,#2a3f42 13px);border:1px solid #1c2c2e;border-top:0;border-radius:0 0 2px 2px;box-shadow:0 1px 1px rgba(40,26,8,.2);cursor:pointer;transition:height .18s,left .36s cubic-bezier(.3,.8,.3,1);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#yu span{writing-mode:vertical-rl;letter-spacing:.12em}#yu:hover,#yu[aria-expanded=true]{height:80px}
+#yu,#yin{position:absolute;z-index:4;top:var(--bian);left:calc(max(14px,3vw) + 352px);width:36px;height:72px;padding:0;display:grid;place-items:center;font:18px/1 var(--mo);color:#e4d7b3;background:linear-gradient(#1c2e30,#2a3f42 13px);border:1px solid #1c2c2e;border-top:0;border-radius:0 0 2px 2px;box-shadow:0 1px 1px rgba(40,26,8,.2);cursor:pointer;transition:height .18s,left .36s cubic-bezier(.3,.8,.3,1);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#yin{left:calc(max(14px,3vw) + 395px)}#yu span,#yin span{writing-mode:vertical-rl;letter-spacing:.12em}#yu:hover,#yin:hover,#yu[aria-expanded=true]{height:80px}
 #yuxuan{position:absolute;z-index:6;top:calc(var(--bian) + 90px);display:grid;padding:9px;background:#efe5c5;border:1px solid var(--zhu);outline:1px solid rgba(142,36,19,.55);outline-offset:-5px;box-shadow:3px 5px 10px rgba(40,26,8,.38);animation:chui .2s ease-out}
 #yuxuan button{display:flex;align-items:center;gap:10px;min-width:124px;height:44px;padding:0 14px 0 10px;border:0;background:none;font:20px/1 WenKai,WenKaiF,KaiTi,serif;cursor:pointer}#yuxuan button:hover{background:#e0d2ab}#yuxuan [lang=en]{font-family:Fondamento,Georgia,serif}
 #yuxuan button::before{content:"";width:9px;height:9px;border-radius:50%}#yuxuan [aria-checked=true]::before{background:var(--zhu2)}#yuxuan button:focus-visible{outline-offset:-3px}
@@ -219,10 +219,10 @@ main>.juan,main>.duan2,main>.er{flex:1 1 100%}
 @media (max-width:1199px){.ze{flex-wrap:wrap}.ze .ba{max-width:none;flex:1}.zelist{flex:1 1 100%}}
 @media (min-width:760px) and (max-width:1339px){.jian{width:246px}.v-an{gap:26px!important}.wu{gap:8px 8px}.v-an .tou h1{font-size:56px}}
 @media (max-width:759px){
-  :root{--w:min(41px,calc((100vw - 44px)/9));--g:min(380px,calc(100svh - 230px));--zihao:18px;--da:44px}
-  #qian{left:6px;gap:4px}#qian a{width:var(--w);height:66px;font-size:17px}#jj{left:calc(6px + 6*(var(--w) + 4px));width:var(--w);height:74px;font-size:19px}body[data-v=men] #jj{left:6px}body[data-v=men] #yu{left:calc(10px + var(--w))}.ren .renj{font-size:15px;padding:7px 4px 6px}#yu{left:calc(6px + 7*(var(--w) + 4px));width:var(--w);height:66px;font-size:17px}.jt{padding:16px 18px 10px}.jt h2{font-size:34px}.jn{gap:6px}.jn button{flex:1 1 auto;padding:0 4px;font-size:20px}.jb{padding:2px 18px 30px}.jb dl div{grid-template-columns:4.7em minmax(0,1fr);gap:10px}.jb dt{font-size:21px}.hang{grid-template-columns:46px 78px minmax(0,1fr) 60px;gap:8px;font-size:16px}#hui{right:6px;width:var(--w);height:100px;font-size:20px}
+  :root{--w:min(41px,calc((100vw - 48px)/10));--g:min(380px,calc(100svh - 230px));--zihao:18px;--da:44px}
+  #qian{left:6px;gap:4px}#qian a{width:var(--w);height:66px;font-size:17px}#jj{left:calc(6px + 6*(var(--w) + 4px));width:var(--w);height:74px;font-size:19px}body[data-v=men] #jj{left:6px}body[data-v=men] #yu{left:calc(10px + var(--w))}body[data-v=men] #yin{left:calc(14px + 2*var(--w))}.ren .renj{font-size:15px;padding:7px 4px 6px}#yu,#yin{left:calc(6px + 7*(var(--w) + 4px));width:var(--w);height:66px;font-size:17px}#yin{left:calc(6px + 8*(var(--w) + 4px))}.jt{padding:16px 18px 10px}.jt h2{font-size:34px}.jn{gap:6px}.jn button{flex:1 1 auto;padding:0 4px;font-size:20px}.jb{padding:2px 18px 30px}.jb dl div{grid-template-columns:4.7em minmax(0,1fr);gap:10px}.jb dt{font-size:21px}.hang{grid-template-columns:46px 78px minmax(0,1fr) 60px;gap:8px;font-size:16px}#hui{right:6px;width:var(--w);height:100px;font-size:20px}
   main{padding:calc(var(--bian) + 104px) 14px 44px}.juan{gap:24px 20px}main:not(.v-g):not([class*=v-ce]){gap:24px 20px}
-  #men h1{right:5vw;top:calc(var(--bian) + 3.6svh);font-size:clamp(50px,8.2svh,72px)}.ti{right:calc(5vw + clamp(50px,8.2svh,72px) + 10px);top:calc(var(--bian) + 4.1svh);font-size:clamp(18px,2.6svh,23px);height:34svh;line-height:1.35}.ti .ji{font-size:14px;line-height:1.5}
+  #men h1{right:5vw;top:calc(var(--bian) + 3.6svh);font-size:clamp(50px,8.2svh,72px)}.ti{right:calc(5vw + clamp(50px,8.2svh,72px) + 10px);top:calc(var(--bian) + 4.1svh);font-size:clamp(18px,2.6svh,23px);height:max(34svh,11.6em);line-height:1.35}.ti .ji{font-size:14px;line-height:1.5}
   :root:not([data-yu=ying]) .ti{isolation:isolate}:root:not([data-yu=ying]) .ji{position:relative}:root:not([data-yu=ying]) .ji::before{content:"";position:absolute;inset:-4px -5px calc(100% - 124px) -7px;z-index:-1;border-radius:40%;background:#cbb98f;opacity:.86;filter:blur(8px)}
   .ying{right:4vw;left:4vw;bottom:calc(var(--bian) + 2svh);height:20svh;gap:16px;align-items:center}.ying p{line-height:1.6}.ying .qt{height:min(100%,140px)}
   .tou{height:236px}.tou h1{font-size:50px;margin-block-end:8px}.v-an .tou{height:190px;width:100%}
@@ -240,7 +240,7 @@ main>.juan,main>.duan2,main>.er{flex:1 1 100%}
 }
 @media (min-width:560px) and (max-width:759px){.wu{width:auto;flex:1}.panmian{width:min(100%,470px)}.bao{flex:1 1 160px}}
 @media (max-width:389px){.lan{gap:16px 6px}.lan .gan{font-size:5.1vw}.lan .ri span{font-size:7vw}.ri b,[data-yu=fan] .ri b{font-size:20.2vw}.lan .ri small{font-size:min(15px,4.2vw)}.liq{gap:9px}.litou .an2{gap:10px 7px}.litou .qt,.litou .tiao2 .qt{min-width:42px;padding:12px 5px}}
-@media (max-width:374px){.dian1 span{display:none}.jian{width:222px}#qian a,#yu{font-size:16px}#jj,#hui{font-size:18px}.cemu .tou{height:212px}}
+@media (max-width:374px){.dian1 span{display:none}.jian{width:222px}#qian a,#yu,#yin{font-size:16px}#jj,#hui{font-size:18px}.cemu .tou{height:212px}}
 /* 规矩每回都要过：手机屏矮的，牌子收一收，让“记下了”露出来 */
 @media (max-width:639px) and (max-height:800px){:root:not([data-yu=ying]) .guiju{gap:18px 16px}:root:not([data-yu=ying]) .pai{padding:29px 6px 6px;height:calc(clamp(14px,2.2svh,17px)*20.7 + 35px)}:root:not([data-yu=ying]) .pai p{font-size:clamp(14px,2.2svh,17px)}}
 /* 放在对话旁边看，宽窄居中：三张牌子、一句话、一个印，排成一行 */
@@ -268,19 +268,21 @@ main>.juan,main>.duan2,main>.er{flex:1 1 100%}
 [data-yu=ying] .jing{font-size:1.1em;line-height:1.42;font-style:italic}
 [data-yu=ying] .xiao{font-size:16px;line-height:1.5}
 [data-yu=ying] #qian{gap:6px}
-[data-yu=ying] #qian a,[data-yu=ying] #jj,[data-yu=ying] #yu{width:66px;height:86px;font:15.5px/1 var(--k);letter-spacing:0}
+[data-yu=ying] #qian a,[data-yu=ying] #jj,[data-yu=ying] #yu,[data-yu=ying] #yin{width:66px;height:86px;font:15.5px/1 var(--k);letter-spacing:0}
 [data-yu=ying] #qian a{writing-mode:horizontal-tb;align-content:center;gap:6px}
-[data-yu=ying] #qian a .mo,[data-yu=ying] #jj .mo,[data-yu=ying] #yu .mo{font-size:18px;letter-spacing:.1em}
+[data-yu=ying] #qian a .mo,[data-yu=ying] #jj .mo,[data-yu=ying] #yu .mo,[data-yu=ying] #yin .mo{font-size:18px;letter-spacing:.1em}
 [data-yu=ying] #qian a:hover{height:91px}
 [data-yu=ying] #qian a[aria-current]{height:93px}
 [data-yu=ying] #jj{left:calc(max(14px,3vw) + 440px);height:92px}
 [data-yu=ying] #yu{left:calc(max(14px,3vw) + 512px);width:72px}
+[data-yu=ying] #yin{left:calc(max(14px,3vw) + 590px);width:60px}
 [data-yu=ying] body[data-v=men] #yu{left:calc(max(14px,3vw) + 72px)}
+[data-yu=ying] body[data-v=men] #yin{left:calc(max(14px,3vw) + 150px)}
 [data-yu=ying] .ren .renj{writing-mode:horizontal-tb;white-space:normal;width:68px;padding:5px 1px 6px;font:14px/1.18 var(--k);letter-spacing:0;text-align:center;text-wrap:balance}
 [data-yu=ying] #jj:hover{height:99px}
-[data-yu=ying] #yu:hover,[data-yu=ying] #yu[aria-expanded=true]{height:92px}
-[data-yu=ying] #jj span,[data-yu=ying] #yu span{writing-mode:horizontal-tb;letter-spacing:0}
-[data-yu=ying] #jj>span,[data-yu=ying] #yu>span{display:grid;justify-items:center;gap:6px}
+[data-yu=ying] #yu:hover,[data-yu=ying] #yin:hover,[data-yu=ying] #yu[aria-expanded=true]{height:92px}
+[data-yu=ying] #jj span,[data-yu=ying] #yu span,[data-yu=ying] #yin span{writing-mode:horizontal-tb;letter-spacing:0}
+[data-yu=ying] #jj>span,[data-yu=ying] #yu>span,[data-yu=ying] #yin>span{display:grid;justify-items:center;gap:6px}
 [data-yu=ying] #yuxuan{top:calc(var(--bian) + 102px)}
 [data-yu=ying] #hui{font-family:var(--mo)}
 [data-yu=ying] .jt h2{font-size:34px;display:flex;align-items:center;gap:14px}
@@ -558,14 +560,16 @@ main>.juan,main>.duan2,main>.er{flex:1 1 100%}
 }
 @media (max-width:759px){[data-yu=ying]{--zihao:18px;--da:33px}
 [data-yu=ying] #qian{gap:4px}
-[data-yu=ying] #qian a,[data-yu=ying] #jj,[data-yu=ying] #yu{width:var(--w);height:84px;font-size:16px}
-[data-yu=ying] #qian a .mo,[data-yu=ying] #jj .mo,[data-yu=ying] #yu .mo{display:none}
-[data-yu=ying] #qian a span,[data-yu=ying] #jj span span,[data-yu=ying] #yu span span{writing-mode:vertical-rl;letter-spacing:.02em}
+[data-yu=ying] #qian a,[data-yu=ying] #jj,[data-yu=ying] #yu,[data-yu=ying] #yin{width:var(--w);height:84px;font-size:16px}
+[data-yu=ying] #qian a .mo,[data-yu=ying] #jj .mo,[data-yu=ying] #yu .mo,[data-yu=ying] #yin .mo{display:none}
+[data-yu=ying] #qian a span,[data-yu=ying] #jj span span,[data-yu=ying] #yu span span,[data-yu=ying] #yin span span{writing-mode:vertical-rl;letter-spacing:.02em}
 [data-yu=ying] #qian a:hover{height:88px}
 [data-yu=ying] #qian a[aria-current]{height:91px}
 [data-yu=ying] #jj{left:calc(6px + 6*(var(--w) + 4px));height:90px}
 [data-yu=ying] #yu{left:calc(6px + 7*(var(--w) + 4px))}
+[data-yu=ying] #yin{left:calc(6px + 8*(var(--w) + 4px))}
 [data-yu=ying] body[data-v=men] #yu{left:calc(10px + var(--w))}
+[data-yu=ying] body[data-v=men] #yin{left:calc(14px + 2*var(--w))}
 [data-yu=ying] .ren .renj{writing-mode:vertical-rl;text-orientation:sideways;width:auto;white-space:nowrap;padding:8px 3px;font-size:14.5px;letter-spacing:0}
 [data-yu=ying] main{padding-top:calc(var(--bian) + 116px)}
 [data-yu=ying] .tou,[data-yu=ying] .v-an .tou,[data-yu=ying] .cemu .tou,[data-yu=ying] .guiju .tou{height:auto!important;width:100%;margin:0}
@@ -673,7 +677,7 @@ main>.juan,main>.duan2,main>.er{flex:1 1 100%}
 [data-yu=ying] .babiao{grid-template-columns:repeat(2,1fr)}
 
 }
-@media (max-width:345px){[data-yu=ying] #qian a,[data-yu=ying] #jj,[data-yu=ying] #yu{font-size:15px}
+@media (max-width:345px){[data-yu=ying] #qian a,[data-yu=ying] #jj,[data-yu=ying] #yu,[data-yu=ying] #yin{font-size:15px}
 }
 @media (max-width:759px) and (max-height:620px){[data-yu=ying] .ti .ji{display:none}
 }
