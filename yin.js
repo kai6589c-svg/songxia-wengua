@@ -70,6 +70,13 @@ const YINKU=sr=>{
           for(let i=0,z=s;i<e;i++){ph+=df*(1+up1*i);const y=BIAO[(ph%1)*8192|0]*g*(i<14?i/14:1);g*=dg;o[0][z]+=y*l;o[1][z]+=y*r;if(++z===n)z=0}}}
       return qi(o,.5)};
   const feng=({T=13})=>{const n=N(T),x=N(1);return qi([0,1].map(()=>{const a=sha(n+x);let b0=0,b1=0,b2=0;for(let i=0;i<a.length;i++){const w=a[i];b0=.99765*b0+w*.0990460;b1=.963*b1+w*.2965164;b2=.57*b2+w*1.0526913;a[i]=b0+b1+b2+w*.1848}const o=new Float32Array(n);for(let i=0;i<n;i++){const u=i/x;o[i]=i<x?a[i]*Math.sqrt(u)+a[n+i]*Math.sqrt(1-u):a[i]}return o}),.5)};
+  /* 雨：远处一片沙沙，近处一点一点打在叶上、石上，檐口隔一会儿落一滴 */
+  const yu=({T=17})=>{const n=N(T),x=N(.8),o=[new Float32Array(n),new Float32Array(n)];
+      for(const c of o){const b=sha(n+x),b2=sha(n+x);lv(b,'bp',1580,.37);lv(b2,'bp',6400,.5);for(let i=0;i<n;i++){const u=i<x?i/x:1,z=k=>i<x?k[i]*Math.sqrt(u)+k[n+i]*Math.sqrt(1-u):k[i],t=i/n*TAU;c[i]=(z(b)*.092+z(b2)*.043)*(1+.10*Math.sin(t*3+1)+.07*Math.sin(t*7+4))}}
+      const dian1=(s,f,q,a,p)=>{const l=Math.cos((p+1)*Math.PI/4),r=Math.sin((p+1)*Math.PI/4),w=TAU*Math.min(f,sr*.45)/sr,k=Math.exp(-q/sr),c1=2*k*Math.cos(w),c2=k*k,e=N(5/q);let y1=a*k*Math.sin(w),y2=0;for(let i=0,z=s;i<e;i++){const d=i<6?(rr()*2-1)*a*.75:0,v=y1+d;o[0][z]+=v*l;o[1][z]+=v*r;const y=c1*y1-c2*y2;y2=y1;y1=y;if(++z===n)z=0}};
+      for(let i=0;i<T*161;i++)dian1(rr()*n|0,1400*6.25**rr(),R(726,1700),.46*(.02+.98*rr()**6.3),R(-1,1));
+      for(let i=0;i<T*.8;i++){const s=rr()*n|0,f=R(700,1500),p=R(-.7,.7),l=Math.cos((p+1)*Math.PI/4),r=Math.sin((p+1)*Math.PI/4),e=N(.09),a=R(.055,.137);let ph=0;for(let j=0,z=s;j<e;j++){const t=j/sr;ph+=f*(1+t*9)/sr;const v=a*BIAO[(ph%1)*8192|0]*Math.exp(-t*44)*Math.min(1,j/20);o[0][z]+=v*l;o[1][z]+=v*r;if(++z===n)z=0}}
+      return qi(o,.5)};
   /* 山谷的回响 */
   const gu=({T=2.7})=>{const n=N(T),XIAN=[65.2,73.3,86.9,97.8,110,130.4,146.7].flatMap(f=>[2,3,4].map(m=>[f*m,R(.4,1)/m,R(1.8,3)]));return[0,1].map(()=>{const o=new Float32Array(n);for(const[ty,f,q,rt,g]of[['lp',480,.7,2.6,1.1],['bp',1150,.5,2.3,1],['bp',3000,.6,1.25,.62]]){const a=sha(n);lv(a,ty,f,q);for(let i=0;i<n;i++){const t=i/sr;o[i]+=a[i]*g*Math.exp(-6.91*t/rt)*Math.min(1,Math.max(0,(t-.012)/.05))}}for(let k=0;k<9;k++)o[N(R(.011,.085))]+=R(.25,.8)*(rr()<.5?-1:1)*(1-k*.07);const x=kong(T);qiao(x,.02,XIAN.map(([f,a,q])=>[f*R(.9995,1.0005),a*R(.6,1),q]));for(let i=0;i<n;i++)o[i]+=x[i]*.012*Math.min(1,i/sr/.12);return shou(o,.3)})};
 
@@ -105,11 +112,11 @@ const YINKU=sr=>{
   const zhou=()=>{const o=kong(2),n=N(1.55),a=sha(n),b=a.slice();lv(a,'bp',600,.5);lv(b,'bp',5400,.6);let v=1,w=1,x=1,y=1;for(let i=0;i<n;i++){const u=i/n;if(i%3000===0)w=R(.55,1.35);if(i%160===0)y=.96+.12*rr()**2;v+=(w-v)*.0008;x+=(y-x)*.012;o[i]+=(a[i]+b[i]*.3)*Math.sin(Math.PI*u**.6)**1.4*v*x*.55}sui(o,.05,1.4,200,.57,1300,7000,1.25);qiao(o,1.57,dou(MU,.05).map(([f,g,T])=>[f*1.8,g,T*.6]),.34);ca(o,1.57,.002,.25,'bp',1500,.6);return qi([shou(o,.05)],.2)};
   /* 拓碑：拓包一下一下拍，末了按一方印 */
   const ta=()=>{const o=kong(1.7);let t=.01;for(let i=0;i<7;i++){const g=.5+.5*Math.sin(Math.PI*(i+1)/8)*R(.8,1.2);ca(o,t,.017,g*.3,'bp',R(210,280),.6);ca(o,t,.002,g*.51,'bp',R(1190,1780),.6);sui(o,t,.05,26,g*.46,1500,4500,2.5,u=>1-u);t+=R(.10,.225)}ca(o,1.32,.018,.78,'bp',190,.7);ca(o,1.32,.005,.8,'bp',900,.6);qiao(o,1.32,dou([[171,.4,.05],[330,.35,.035],[610,.2,.025]],.02),.6);return qi([shou(o,.08)],.42)};
-  return{qin,xiao,qing,zhong,shui,feng,gu,kou,luo,zhuang,yao,gen,cao,dian,mei,bi,zhi,zhou,ta,zi:s=>{sd=s>>>0}}};
+  return{qin,xiao,qing,zhong,shui,feng,yu,gu,kou,luo,zhuang,yao,gen,cao,dian,mei,bi,zhi,zhou,ta,zi:s=>{sd=s>>>0}}};
 if(typeof document==='undefined'){if(typeof importScripts==='function'){const K={};onmessage=e=>{const{id,sr,f,a}=e.data,o=(K[sr]??=YINKU(sr))[f](a||{});postMessage({id,o},o.map(x=>x.buffer))}}}
 else window.YIN=(()=>{
   const Y={},ZR=48000,YR=24000,R=(a,b)=>a+(b-a)*Math.random(),qing=x=>x[Math.random()*x.length|0];                        // 案上的响动 48k，琴箫风水 24k
-  let C=null,zai=0,hid=0,B={},hui=0,di='men';
+  let C=null,zai=0,hid=0,B={},hui=0,di='men',zuo=0,yao3={};
 
   /* 算：交给后头的 Worker。起不来，就在这里零碎着算 */
   const gong=()=>{const D=new Map,K={};let w=null,n=0;const zi=(ok,f,a,sr)=>setTimeout(()=>ok((K[sr]??=YINKU(sr))[f](f==='shui'?{T:7}:a||{})),0);
@@ -122,23 +129,25 @@ else window.YIN=(()=>{
   const LIANG={kou:.62,zhuang:.26,yao:.42,luo:.5,cao:.3,gen:.2,dian:.5,bi:.32,bi2:.32,qing:.34,zhi:.34,mei:.4,zhou:.34,ta:.4};
   let bei=null;Y.bei=()=>bei??=(async()=>{for(const[f,a,n,k=f]of BEI)for(let i=0;i<n;i++){const o=await G.suan(f,a,ZR);(cun[k]??=[]).push(o)}})();
   const buf=(o,sr)=>{const b=C.createBuffer(o.length,o[0].length,sr);o.forEach((x,i)=>b.getChannelData(i).set(x));return b};
-  const dao=(p,...D)=>{const n=C.currentTime,z=p.z;let x=z?z.x:p.value;z?.D.forEach(([v,u,t],i)=>{const e=Math.min(n,z.D[i+1]?.[2]??n);if(e>t)x=v+(x-v)*Math.exp(-(e-t)/u)});D=D.map(([v,u,t=n])=>[v,u,t]);p.cancelScheduledValues(0);p.setValueAtTime(x,n);for(const[v,u,t]of D)p.setTargetAtTime(v,t,u);p.z={x,D}};      // 旋到哪里：[多少, 多快, 何时起]，一段接一段。此刻在哪里自己记着，有的浏览器读不准
+  const zhi3=(p,n=C.currentTime)=>{const z=p.z;let x=z?z.x:p.value;z?.D.forEach(([v,u,t],i)=>{const e=Math.min(n,z.D[i+1]?.[2]??n);if(e>t)x=v+(x-v)*Math.exp(-(e-t)/u)});return x};
+  const dao=(p,...D)=>{const n=C.currentTime,x=zhi3(p);D=D.map(([v,u,t=n])=>[v,u,t]);p.cancelScheduledValues(0);p.setValueAtTime(x,n);for(const[v,u,t]of D)p.setTargetAtTime(v,t,u);p.z={x,D}};      // 旋到哪里：[多少, 多快, 何时起]，一段接一段。此刻在哪里自己记着，有的浏览器读不准
   const jd=(v,to)=>{const g=C.createGain();g.gain.value=v;g.connect(to);return g},lb=(ty,f,q,to)=>{const b=C.createBiquadFilter();b.type=ty;b.frequency.value=f;b.Q.value=q;b.connect(to);return b};
   const bo=(b,to,t,{g=1,p=0,rate=1,loop=0}={})=>{const s=C.createBufferSource(),v=C.createGain();s.buffer=b;s.playbackRate.value=rate;s.loop=!!loop;v.gain.value=g;s.connect(v);let e=v;if(p&&C.createStereoPanner){e=C.createStereoPanner();e.pan.value=p;v.connect(e)}for(const x of[to].flat())e.connect(x);s.start(t);return{s,v}};
 
   /* ───── 接线 ───── 总闸 ← 琴箫、风水、响动；三样都往山谷里送一点回响 */
   const jie=()=>{const w=C.createWaveShaper(),n=1025,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/512-1,a=Math.abs(x);c[i]=Math.sign(x)*(a<.6?a:.6+.36*Math.tanh((a-.6)/.36))}w.curve=c;w.connect(C.destination);                     // 万一叠得太响，软软压住，不劈
-    const zong=jd(.9,w),rang=jd(1,zong),yue=jd(1.25,rang),shan=jd(1,zong),xiang=jd(1,zong),gu=C.createConvolver(),gs=jd(1.12,rang);gu.normalize=true;gu.connect(gs);
+    const zong=jd(.9,w),qu=jd(zuo?0:1,zong),rang=jd(1,qu),zfeng=jd(0,zong),zyu=jd(0,zong),zquan=jd(0,zong),yue=jd(1.25,rang),shan=jd(1,zong),xiang=jd(1,zong),gu=C.createConvolver(),gs=jd(1.12,rang);gu.normalize=true;gu.connect(gs);
     const gi=jd(1,gu),yuan=lb('lowpass',4200,.5,jd(.2,yue));yuan.connect(jd(.2,gi));const hy=C.createDelay(2),hb=lb('lowpass',1500,.5,jd(.10,gi));hy.delayTime.value=.71;yuan.connect(hy);hy.connect(hb);                                             // yuan：箫在对面山上，隔一会儿有回声
-    const men=lb('lowpass',7000,.4,shan);B={zong,rang,yue,shan,xiang,gu,gi,yuan,men,zi:jd(.10,gi),qd:jd(1.2,yue),qs:jd(.62,gi)}};
+    const men=lb('lowpass',7000,.4,shan);B={zong,qu,rang,zfeng,zyu,zquan,yue,shan,xiang,gu,gi,yuan,men,zi:jd(.10,gi),qd:jd(1.2,yue),qs:jd(.62,gi)}};
 
   /* ───── 山里的声：松风有一阵没一阵，水一直流 ───── */
-  const shanli=async()=>{const H=gong(),[gu,fb,sb]=[H.suan('gu',{},C.sampleRate),H.suan('feng',{},YR),H.suan('shui',{},YR)];B.gu.buffer=buf(await gu,C.sampleRate);const f=buf(await fb,YR),t=C.currentTime;                    // 回响、风、水，算好一样接上一样
-    B.feng=[-.65,.65].map((p,i)=>{const v=jd(1,B.men),m=C.createStereoPanner?C.createStereoPanner():null;if(m){m.pan.value=p;m.connect(v)}const g1=jd(.008,m||v),g2=jd(.003,m||v),b1=lb('bandpass',240,1.1,g1),b2=lb('bandpass',1700,1.1,g2),s=C.createBufferSource();s.buffer=f;s.loop=true;s.connect(b1);s.connect(b2);s.start(t,i*5.3);return{g1,g2,b1,b2}});feng();
-    const w=buf(await sb,YR),sv=jd(0,B.men);H.san();bo(w,sv,C.currentTime,{loop:1});sv.gain.setTargetAtTime(.055,C.currentTime,2.2)};
+  const shanli=async()=>{const H=gong(),[gu,fb,sb]=[H.suan('gu',{},C.sampleRate),H.suan('feng',{},YR),H.suan('shui',{},YR)];B.gu.buffer=buf(await gu,C.sampleRate);const f=buf(await fb,YR),ruo=(()=>{const n=YR*11,b=C.createBuffer(1,n,YR),d=b.getChannelData(0);let x=0,y=0,m=0;for(let i=0;i<n;i++){if(i%600===0)m=(Math.random()*2-1)*2.6;x+=(m-x)*.0011;y+=(x-y)*.0011;d[i]=y*Math.min(1,i/9000,(n-i)/9000)}return b})(),t=C.currentTime;                    // 回响、风、水，算好一样接上一样
+    B.feng=[-.65,.65].map((p,i)=>{const v=jd(1,B.men);v.connect(B.zfeng);const m=C.createStereoPanner?C.createStereoPanner():null;if(m){m.pan.value=p;m.connect(v)}const h=jd(1,m||v),g1=jd(.006,h),g2=jd(.001,h),g3=jd(.003,h),b1=lb('bandpass',140,.95,g1),b2=lb('bandpass',1760,1,g2),b3=lb('bandpass',540,4.7,g3),s=C.createBufferSource(),z=C.createBufferSource();s.buffer=f;s.loop=true;for(const b of[b1,b2,b3])s.connect(b);s.start(t,i*5.3);
+      z.buffer=ruo;z.loop=true;const zg=jd(.42,h.gain);z.connect(zg);z.start(t,i*6.1);return{g1,g2,g3,b1,b2,b3}});feng();                    // ruo：风不匀，一鼓一鼓的
+    const w=buf(await sb,YR),sv=jd(0,B.men);H.san();bo(w,[sv,B.zquan],C.currentTime,{loop:1});sv.gain.setTargetAtTime(.055,C.currentTime,2.2)};
   /* 一阵风：先左后右，或先右后左，来得慢，去得更慢 */
-  let ft=0;const feng=()=>{if(!B.feng||!zai||hid||C.currentTime<ft)return;const a=R(.25,1)**1.3,up=R(1.5,3),dn=R(2.5,5.5),z=Math.random()<.5?1:0;let t=C.currentTime+.1;ft=t+up+dn+R(1,7);
-    for(const w of[B.feng[z],B.feng[1-z]]){for(const[p,x,y]of[[w.g1.gain,.008,.008+.19*a],[w.g2.gain,.003,.003+.26*a**2.2],[w.b1.frequency,240,240+900*a],[w.b2.frequency,1700,1700+1300*a]]){dao(p,[y,up/2.2,t],[x,dn/2.4,t+up])}t+=R(.4,1.5)}};
+  const FK=.15;let ft=0;const feng=()=>{if(!B.feng||!zai||hid||C.currentTime<ft)return;const a=R(.25,1)**1.3,up=R(1.5,3),dn=R(2.5,5.5),z=Math.random()<.5?1:0,k=FK,d=zuo?.2:.04;let t=C.currentTime+.1;ft=t+up+dn+(zuo?R(-1.5,1.5):R(1,7));
+    for(const w of[B.feng[z],B.feng[1-z]]){for(const[p,x,y]of[[w.g1.gain,k*d,k*(d+a**.88)],[w.g2.gain,.1*k*d,.32*k*(d*.3+a**1.73)],[w.g3.gain,.5*k*d,2.14*k*(d*.25+a**1.46)],[w.b1.frequency,140+300*d,140+825*a],[w.b2.frequency,1760,1760+920*a],[w.b3.frequency,540,540+550*a]]){dao(p,[y,up/2.2,t],[x,dn/2.4,t+up])}t+=R(.4,1.5)}};
 
   /* ───── 曲子 ─────
      正调，以 F 为宫，五音三分损益相生。琴句、箫句都是新写的，谱在下头：音名加第几组，s 散 f 泛，不写是按；
@@ -167,7 +176,7 @@ else window.YIN=(()=>{
   const deng=async f=>{while(!f())await new Promise(r=>setTimeout(r,400))};
   const yan=async()=>{const my=++hui;const Z=zhang();let t=C.currentTime+1.8;
     while(my===hui){let[s,xi]=shouwei?(shouwei=0,[SHOU,R(9,14)]):Z.next().value;if(s==='zhong'){await zhongs();t=Math.max(t,C.currentTime)+xi;continue}
-      const p=await(Array.isArray(s)?xj(s):jiu(s,R(.8,1)));if(my!==hui)return;t=Math.max(t,C.currentTime+.15);p.fang(t);t+=p.T+xi;await deng(()=>my!==hui||C.currentTime>t-8)}};
+      await deng(()=>!zuo);const p=await(Array.isArray(s)?xj(s):jiu(s,R(.8,1)));if(my!==hui)return;await deng(()=>!zuo);t=Math.max(t,C.currentTime+.15);p.fang(t);t+=p.T+xi;await deng(()=>my!==hui||C.currentTime>t-8)}};
   let zb=null;const zhongs=async()=>{zb??=buf(await G.suan('zhong',{},YR),YR);const l=B.zl??=lb('lowpass',1100,.5,jd(.8,B.gi));bo(zb,l,C.currentTime+.1,{g:.5,p:.35})};
 
   /* ───── 外头用的 ───── */
@@ -180,5 +189,11 @@ else window.YIN=(()=>{
     if(/^(kou|yao|luo|qing|mei|ta)$/.test(k))dao(B.rang.gain,[.66,.09],[1,1,t+Math.min(2,b.duration)+.3]);                                                          // 要紧的几声响起来，琴让一让
     return hold?()=>{const e=C.currentTime;dao(r.v.gain,[0,.02]);r.s.stop(e+.15)}:null};
   Y.di=k=>{if(k===di)return;if(k==='xia'&&C&&zai){shouwei=1;zhongs()}di=k;if(C&&B.men)mu()};
-  const mu=()=>{const o=di!=='nei';dao(B.men.frequency,[o?8000:3800,.7]);dao(B.shan.gain,[o?1.9:1.55,.7])};
+  const mu=()=>{const o=di!=='nei';dao(B.men.frequency,[o?8000:3800,.7]);dao(B.shan.gain,[zuo?0:o?1.9:1.55,zuo?1.1:.7])};
+  /* 小坐。zuo：坐下，琴与山声都慢慢歇了；起身，再慢慢回来。ting：风、雨、泉，要听哪一样，自己开 */
+  Y.zuo=on=>{zuo=on?1:0;yao3={};if(!C||!B.qu)return;dao(B.qu.gain,[on?0:1,on?1.1:1.4]);mu();for(const k of['feng','yu','quan'])dao(B['z'+k].gain,[0,.5])};
+  const LX={feng:3.6,yu:.38,quan:.135};let yub=null;
+  Y.ting=async(k,on)=>{yao3[k]=on;if(!on){if(C&&B.zong)dao(B['z'+k].gain,[0,.6]);return}Y.kai();if(!C)return;if(k==='feng')ft=Math.min(ft,C.currentTime+.6);if(k==='yu'&&!yub){yub=G.suan('yu',{},YR);const b=buf(await yub,YR);bo(b,B.zyu,C.currentTime,{loop:1})}if(yao3[k]&&zuo)dao(B['z'+k].gain,[LX[k],1.1])};
+  /* 这一阵风眼下有多大，0 到 1。枝叶照着它动 */
+  Y.zhen=()=>{const g=C&&B.feng&&B.feng[0].g1.gain;return g&&g.z?Math.max(0,Math.min(1,zhi3(g)/FK-.05)):0};
   return Y})();

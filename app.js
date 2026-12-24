@@ -9,8 +9,9 @@ const narrow=()=>innerWidth<760;
 
 /* 记在这一位看客自己这里：卦箧、生年、用哪种语言 */
 let mem={};
-const load=()=>{try{mem=JSON.parse(localStorage.getItem('songxia-wengua')||'{}')}catch(e){}return mem};
-const save=()=>{try{localStorage.setItem('songxia-wengua',JSON.stringify(mem))}catch(e){}};
+const load=()=>{try{mem=JSON.parse(localStorage.getItem('songxia-wengua')||'{}')}catch(e){}if(!mem||typeof mem!=='object')mem={};return mem};
+/* 开着两页的时候，那一页新添的笺，这一页存的时候也带上，别盖掉了。shao：几时烧过一回，烧掉的不再捡回来 */
+const save=()=>{try{let o={};try{o=JSON.parse(localStorage.getItem('songxia-wengua'))||{}}catch(e){}const sh=Math.max(mem.shao||0,o.shao||0);if(sh>(mem.shao||0)){mem.shao=sh;mem.xia=mem.xia.filter(r=>r.t>sh)}const you=new Set(mem.xia.map(r=>r.id)),duo=(Array.isArray(o.xia)?o.xia:[]).filter(r=>r&&r.t>sh&&!you.has(r.id));if(duo.length)mem.xia=[...mem.xia,...duo].sort((a,b)=>b.t-a.t).slice(0,80);localStorage.setItem('songxia-wengua',JSON.stringify(mem))}catch(e){}};
 load();mem.xia=Array.isArray(mem.xia)?mem.xia:[];
 const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem('songxia-'+k);v===null?sessionStorage.removeItem('songxia-'+k):sessionStorage.setItem('songxia-'+k,v)}catch(e){}return null};      // 只记到关页为止
 let ask={q:'',m:-1,note:''},live=0,ting=0;                                                 // live：起卦进行到第几回，换页即作废。ting：规矩听过了，离开案前即作废，下回进来再听
@@ -55,8 +56,8 @@ const chui=(t,ms)=>{clearTimeout(tsT);tsT=setTimeout(()=>{const k=t.dataset.ti,d
   const o=[[cx,r.bottom+g,r.bottom+g+h<=H-e,'xia'],[cx,r.top-g-h,r.top-g-h>=e,'shang'],[r.left-g-w,cy,r.left-g-w>=8,''],[r.right+g,cy,r.right+g+w<=W-8,'']].find(x=>x[2])||[cx,H-e-h,1,''];ts.style.left=o[0]+'px';ts.style.top=o[1]+'px';ts.dataset.w=o[3];ts.style.setProperty('--c',r.left+r.width/2-o[0]+'px')},ms)};
 const qianti=e=>e.target.closest?.('[data-ti]');
 let dong=0,px=0,py=0;                                                                     // dong：换页以后指针动过没有。没动过，小笺不自己冒出来
-document.addEventListener('pointermove',e=>{const far=Math.abs(e.clientX-px)+Math.abs(e.clientY-py)>3;px=e.clientX;py=e.clientY;if(dong||!far)return;dong=1;const t=qianti(e);if(e.pointerType!=='touch'&&t&&t!==tsE)chui(t,130)},{passive:true});
-document.addEventListener('pointerover',e=>{const t=qianti(e);if(dong&&e.pointerType!=='touch'&&t&&t!==tsE)chui(t,tsE?0:130)});
+document.addEventListener('pointermove',e=>{const far=Math.abs(e.clientX-px)+Math.abs(e.clientY-py)>3;px=e.clientX;py=e.clientY;if(dong||!far)return;dong=1;const t=qianti(e);if(e.pointerType!=='touch'&&t&&t!==tsE)chui(t,t.className==='rd'?620:130)},{passive:true});
+document.addEventListener('pointerover',e=>{const t=qianti(e);if(dong&&e.pointerType!=='touch'&&t&&t!==tsE)chui(t,t.className==='rd'?620:tsE?0:130)});
 document.addEventListener('pointerout',e=>{const t=qianti(e);if(e.pointerType!=='touch'&&t&&!t.contains(e.relatedTarget)){clearTimeout(tsT);tsT=setTimeout(cang,90)}});
 document.addEventListener('focusin',e=>{const t=qianti(e);if(t&&t.matches(':focus-visible'))chui(t,0)});document.addEventListener('focusout',e=>{if(qianti(e)&&!shou)cang()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tsE)cang()});
@@ -67,17 +68,33 @@ document.addEventListener('click',e=>{if(chang&&qianti(e)){e.preventDefault();e.
 
 /* ───── 琴声与响动 ───── 都在 yin.js 里，门开了以后才在后头取来。叩了门才响；歇了就记着，下回来也不响 */
 const youyin=()=>mem.yin!==0&&!yt.hidden;yt.hidden=!(window.AudioContext||window.webkitAudioContext);
-let yinp=null;const quyin=()=>yinp??=new Promise(ok=>{const s=document.createElement('script');s.src=YU.gen+'yin.js'+YU.v;s.onload=()=>{if(youyin())YIN.bei();di();ok()};s.onerror=()=>{yinp=null;s.remove()};document.head.append(s)});
+let yinp=null;const quyin=()=>yinp??=new Promise(ok=>{const s=document.createElement('script');s.src=YU.gen+'yin.js'+YU.v;s.onload=()=>{if(youyin())YIN.bei();if(zuo)YIN.zuo(1);di();ok()};s.onerror=()=>{yinp=null;s.remove()};document.head.append(s)});
 const xiangy=(k,o)=>youyin()&&window.YIN?window.YIN.fa(k,o):null,di=()=>window.YIN?.di(gate.hidden?where.k==='shan'?'xia':'nei':'men');         // xiangy：响一声。di：人在哪里，风声水声随着远近
-const kaiyin=()=>window.YIN?YIN.kai():quyin().then(()=>YIN.kai());
+let qile=0;const kaiyin=()=>{qile=1;return window.YIN?YIN.kai():quyin().then(()=>YIN.kai())};                           // qile：琴声已经起过了
 const yinbiao=()=>{const t=youyin()?'歇琴':'听琴';yt.firstElementChild.replaceChildren(...(EN?[mo(t),el('span',{text:T(t)})]:[raw(F(t))]))};
 yt.addEventListener('click',()=>{mem.yin=youyin()?0:1;save();yinbiao();if(mem.yin)kaiyin();else window.YIN?.xie()});
-document.addEventListener('click',e=>{const a=e.target.closest?.('a,button,label,.taimian'),men=!gate.hidden;if(!a||a===yt||e.defaultPrevented||!youyin()||men&&!gate.contains(a))return;kaiyin();const h=a.getAttribute('href')||'';      // 门前只有那两枚签带得起琴声，讲解、语言不算
+document.addEventListener('click',e=>{const a=e.target.closest?.('a,button,label,.taimian'),men=!gate.hidden,h=a?.getAttribute('href')||'';if(!a||a===yt||h==='#zuo'||e.defaultPrevented||!youyin()||men&&!gate.contains(a))return;kaiyin();      // 门前只有那两枚签带得起琴声，讲解、语言、小坐不算
   if(men)xiangy(h==='#an'?'kou':'zhi');else if(/^#ce-\d/.test(h)||a.closest('.fan4'))xiangy('zhi')},true);
 
 /* ───── 门前 ───── */
 let menS='',kai=0;
-const paintGate=()=>{const w=gate.clientWidth,h=gate.clientHeight,t=S.now(),c=$('#shanshui'),k=[w,h,t.h24>=18||t.h24<6,t.lu.d].join();if(!w)return;if(k!==menS){menS=k;c.style.width=w+'px';c.style.height=h+'px';HUA.men(c,w,h,{night:t.h24>=18||t.h24<6,yue:t.lu.d});if(!kai&&!calm)c.animate([{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0)'}],{duration:1600,easing:'cubic-bezier(.5,0,.2,1)'});kai=1}
+const hei=(t=S.now())=>t.h24>=18||t.h24<6;                                                // 天黑没黑：山门、送行、小坐，都照这一条
+/* 童子记得人：来过几回，隔了多久，有没有留下笺。都记在看客自己这里，另放一处，只拿来挑一句话，不提他写了什么 */
+let lai=null;const daoke=()=>{const now=Date.now();try{lai=JSON.parse(localStorage.getItem('songxia-lai'))||lai}catch(e){}const L=lai&&lai.t>0&&lai.t<=now?lai:null,old=L?L.t:mem.xia[0]?.t||(mem.jj||mem.ren?now-864e5:0);
+  lai=L&&now-old<18e5?{...L,t:now}:{n:(L?L.n:old?1:0)+1,p:old||0,t:now};try{localStorage.setItem('songxia-lai',JSON.stringify(lai))}catch(e){}};      // n 第几回来，p 上回走的时候，t 眼下。隔半个钟头，算另一回
+daoke();const zhaohu=()=>{const now=Date.now(),{n,p}=lai,x=mem.xia[0],h=S.now().h24,ye=h>=23||h<5,ge=p?(now-p)/864e5:0;
+  if(x&&now>=x.t&&now-x.t<36e5)return x.zhu?'又折回来了？可是忘了什么？':'方才那一卦，想明白了么？';
+  if(n<2&&!x)return ye?'这么晚还有人上山？师父采药还没回来。灯亮着，进来坐。':'师父采药去了，说不准几时回来。卦桌是现成的，你有事，就进来坐。';
+  if(ye)return'这么晚还没睡？灯还亮着，进来吧。';if(ge>=40)return'好些日子没见你了。松树又长了一截。';
+  if(ge>=4)return x&&!x.yan?'山里的日子过得快。上回问的事，可有着落了？':'山里的日子过得快。桌子还是那张桌子，进来坐。';
+  if(n>3&&n%3===1)return'来了。桌子刚擦过，坐。';if(n>3&&n%3===2&&x)return'师父还没回来。你的笺，我都替你收着。';
+  return x?'又来了。上回那张笺，还替你收着呢。':'又来了。卦桌空着，想坐就坐。'};
+document.addEventListener('visibilitychange',()=>{daoke();if(!document.hidden&&!gate.hidden){menhua();paintGate()}});
+const menhua=()=>{const p=$('.ying p',gate);if(p)p.textContent=F(T(zhaohu()))};
+/* 松底下那块石头，刻着“小坐”；点松树、点屋前的空地，也是一样 */
+const redian=z=>{for(const e of gate.querySelectorAll('.rd,.sb'))e.remove();if(!z)return;const at=(e,r)=>{e.style.cssText=`left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`;gate.append(e)};
+  for(const k of['song','jin','di'])z[k]&&at(el('a',{class:'rd',href:'#zuo',tabindex:'-1','aria-hidden':'true','data-ti':'zuo'}),z[k]);const b=el('a',{class:'sb',href:'#zuo','aria-label':T('松下小坐'),'data-ti':'zuo'},el('span',{text:T('小坐')}));at(b,z.shi);b.style.fontSize=z.shi[3]*(EN?.6:.54)+'px'};
+const paintGate=()=>{const w=gate.clientWidth,h=gate.clientHeight,t=S.now(),c=$('#shanshui');if(!w)return;const yz=$('.ying',gate),rang=HUA.rang(w,h,[yz.offsetLeft,yz.offsetTop]),k=[w,h,hei(t),t.lu.d,rang].join();if(k!==menS){menS=k;c.style.width=w+'px';c.style.height=h+'px';redian(HUA.men(c,w,h,{night:hei(t),yue:t.lu.d,rang}).zuo);if(!kai&&!calm)c.animate([{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0)'}],{duration:1600,easing:'cubic-bezier(.5,0,.2,1)'});kai=1}
   $('#shike').replaceChildren(...WEN.shike(t).map(x=>el('span',{text:x})))};
 
 /* ───── 案前 ───── */
@@ -91,19 +108,25 @@ const RE={
   leif:/(公司|[产產]品|店|生意|[买買][卖賣]|[厂廠]|工作|上班|差事|[项項]目|工作室|[团團][队隊]|[餐飯饭][馆館]|婚|感情|[关關]系|[恋戀][爱愛人情]|[失初热熱]恋|股|房|手[机機]|[车車]|球[队隊]|[学學]|考|[减減]肥|健身|合同|合作|老板|戒|job|work|company|business|project|relationship|marriage|lease|team|startup|course|degree|\bus\b|him|her\b|them)/i,
   hai:/[杀殺]了(他|她|它|你|那|老|前|某)|弄死|打死(他|她|那)|害死|毒死|下毒|投毒|整死|砍死|弄[残殘]|打(他|她)|揍(他|她|人)|[教][训訓](他|她|一下)|搞垮|身[败敗]名裂|曝光(他|她|前)|人肉(他|她|搜)|[报報][复復]|[绑綁]架|偷拍|跟[踪蹤]|\b(kill|murder|poison|kidnap|stalk|blackmail|drug|hurt|beat up|spy on|spying on|track|dox)(ing)? (him|her|them|someone|somebody|th(is|at) (man|woman|guy|person)|(my|his|her|their|the|a) (ex|wife|husband|boss|brother|sister|father|mother|dad|mom|mum|son|daughter|kid|child|neighbou?r|roommate|girlfriend|boyfriend|co-?worker|colleague|friend|teacher|landlord|tenant|classmate)s?)\b|get (my )?(revenge|back at|even with)|\brevenge\b/i,
   du:/彩票|六合彩|[双雙]色球|大[乐樂]透|[赌賭]|押注|下注|梭哈|[买買](哪[边邊队隊]|大[还還]是小|大小)|[开開][奖獎]|lotter|powerball|mega ?millions|scratch ?(card|off)|parlay|\b(lotto|jackpot|gambl\w*|bet|bets|betting|casino|roulette|poker|slot machine)\b/i,
+  you:/([没沒](有)?(什[么麼]|啥|[个個])?(主意|[头頭][绪緒]|想法|想好|[决決]定))|不知道|不[晓曉]得|不清楚|不[确確]定|[说說]不(好|准|準)|想不(好|出|清|明白|通)|再想(想|一想)|拿不定|[还還]在想|\b(no idea|not sure|unsure|don'?t know|do not know|idk|undecided|haven'?t decided|can'?t decide|still thinking|think (it|about it) over)\b/i,
+  fang:/^(那|就|[还還]是|先|再|我|唉|嗯|也|且|[，,\s])*(算了|[罢罷]了|作[罢罷]|放下|放一放|[随隨](他|她|它|[缘緣])去?|[顺順]其自然|不管了|不[动動]|不急|等等|等一等|等[着著]|看看|[观觀]望|[缓緩]{2}|[缓緩]一[缓緩])(看|吧|了|再[说說]|一[阵陣]|一段|[几幾]天)*[。！？!?…~～]*$|^(i'?ll |i will |just |let'?s |maybe )*(wait|not yet|hold off|let it (go|be|rest)|never ?mind|drop it|forget (about )?it|leave it|sleep on it)( and see| it out| a (little|bit|while)| (a )?(little |bit |while )?longer| for now| then)*[.!?…]*$/i,
+  suan:/^(那|就|[还還]是|唉|嗯|[，,\s])*算了吧?[。！？!?…]*$/,
   yi:/病|癌|手[术術]|[肿腫]瘤|化[疗療]|[怀懷]孕|[备備]孕|胎[儿兒]|流[产產]|吃[药藥]|用[药藥]|停[药藥]|服[药藥]|住院|[体體][检檢]|化[验驗]|活[检檢]|[检檢]查[结結]果|抑[郁鬱]|[忧憂][郁鬱]|焦[虑慮]症|症[状狀]|[确確][诊診]|\b(sick|ill|illness|disease|cancer|surgery|operation|tumou?r|lump|biops\w*|chemo\w*|pregnan\w*|miscarr\w*|medicine|medications?|antidepress\w*|meds|dose|dosage|pills?|hospital|symptoms?|diagnos\w*|depress\w*|anxiety|test results?)\b/i,
   song:/官司|起[诉訴]|判刑|坐牢|仲裁|立案|[开開]庭|[报報]警|[律]师函|[抚撫][养養][权權]|\b(lawsuits?|sue|suing|court|trial|prison|jail|sentence|arbitration|prosecut\w*|legal case|custody|settlement|restraining order|police)\b/i,
   cai:/股票|基金|炒股|期[货貨]|炒[币幣]|比特[币幣]|[黄黃]金|[贷貸]款|房[贷貸]|[买買]房|借[钱錢]|借[贷貸]|投[资資]|理[财財]|加[仓倉]|抄底|特斯拉|英[伟偉][达達]|\b(stocks?|shares?|funds?|etfs?|crypto\w*|bitcoin|futures|loans?|borrow\w*|mortgage|invest\w*|trading|buy (a|the|this|that|our|my first) (house|home|flat|apartment|condo))\b/i};
 const chen=q=>{const t=q.replace(RE.wu,' ');return RE.lei.test(t)||RE.lei2.test(t)&&!RE.leif.test(t)};
+const lei1=(r,z)=>chen(z)&&!(RE.suan.test(z)&&!chen(r.q||'')&&!/^心里难受/.test(r.note||''));                          // 主意写的是“算了吧”，问的又是寻常事，就只当他放下这件事
 const today=()=>{const t=S.now();return t.date.join('-')};
 /* 拦下来的几种：难受的先给电话，害人的、赌钱的不占，今日问过的看旧卦 */
-const kan=(k,r)=>{where={k:'kan',a:k};const P=(...x)=>x.map(t=>el('p',{text:T(t)})),hui=qt('回案前',()=>{ask.q='';bi();show()}),an3=(...x)=>el('div',{class:'an2'},x),
+const kanj=(k,r)=>{where={k:'kan',a:k};const P=(...x)=>x.map(t=>el('p',{text:T(t)})),D=(h,...x)=>zhi('da',el('h1',{text:T(h)}),...P(...x)),hui=qt('回案前',()=>{ask.q='';bi();show()}),an3=(...x)=>el('div',{class:'an2'},x),
       hao=()=>el('div',{class:'hao'},(YU.l==='jian'?[['p','全国统一心理援助热线'],['b','12356'],['p','人已经在险处，马上拨'],['b','120 或 110'],['p','不在国内的，请拨当地的急救电话',1]]:YU.l==='fan'?[['p','人在台灣，安心專線'],['b','1925'],['p','人在香港，情緒通'],['b','18111'],['p','人在中國大陸'],['b','12356'],['p','人已經在險處，馬上撥當地的急救電話：台灣 119，香港 999，中國大陸 120',1]]:WEN.hao).map(([g,t,x])=>g==='b'?el('b',{},t.split(/( 或 )/).map(n=>/\d/.test(n)?el('a',{href:'tel:'+n.replace(/ /g,''),text:n}):n)):el(g,{class:x&&'xiao',text:t})));      // 号码一按就拨
-    const box={care:()=>[zhi('da',...P('先不起卦了。你坐下，喝口热水，慢慢喘口气。','心里难受成这样，不该一个人扛着。请你现在就告诉身边一个信得过的人，让他来陪你。')),hao(),zhi('',...P('门一直开着。想说说话，再回来坐。')),an3(hui)],
-      lei:()=>[zhi('da',...P('听着，你这阵子很不好过。','要是想到过不想活，先别起卦。打个电话，跟人说说话。')),hao(),zhi('',...P('要是只是累了，想坐下来问一问，也行。')),an3(qt('接着起卦',()=>{ask.note='心里难受的时候，先找个信得过的人说说话。卦只陪你坐一会儿。';na(r);go(r)}),hui)],
-      hai:()=>[zhi('da',...P('这是害人的事，不占。','师父说，不义不占。心里有气，先去山下走一圈。')),an3(hui)],du:()=>[zhi('da',...P('博戏之事，师父一概不占。','手痒的时候，去劈柴。')),an3(hui)],
-      old:()=>[zhi('da',...P('这件事，今日已经问过了。','再三渎，渎则不告。卦还在箧里，拿出来再看看吧。')),an3(qt('看那一卦',()=>open(r),'zhu'),qt('换一件事',()=>show()))]}[k]();
-    main.replaceChildren(juan(...box));scrollTo(0,0);enter()};
+    const box={care:()=>[D('先不起卦了。你坐下，喝口热水，慢慢喘口气。','心里难受成这样，不该一个人扛着。请你现在就告诉身边一个信得过的人，让他来陪你。'),hao(),zhi('',...P('门一直开着。想说说话，再回来坐。')),an3(hui)],
+      lei:()=>[D('听着，你这阵子很不好过。','要是想到过不想活，先别起卦。打个电话，跟人说说话。'),hao(),zhi('',...P('要是只是累了，想坐下来问一问，也行。')),an3(qt('接着起卦',()=>{ask.note='心里难受的时候，先找个信得过的人说说话。卦只陪你坐一会儿。';na(r);go(r)}),hui)],
+      zhu:()=>[D('听着，你这阵子很不好过。','要是想到过不想活，先别急着走。打个电话，跟人说说话。'),hao(),zhi('',...P('要是只是累了，就在松底下坐一会儿，哪里也不用去。')),an3(qt('小坐','#zuo'),qt('下山','#shan'))],
+      hai:()=>[D('这是害人的事，不占。','师父说，不义不占。心里有气，先去山下走一圈。'),an3(hui)],du:()=>[D('博戏之事，师父一概不占。','手痒的时候，去劈柴。'),an3(hui)],
+      old:()=>[D('这件事，今日已经问过了。','再三渎，渎则不告。卦还在箧里，拿出来再看看吧。'),an3(qt('看那一卦',()=>open(r),'zhu'),qt('换一件事',()=>show()))]}[k]();
+    return juan(...box)};
+const kan=(k,r)=>{main.className='v-an';main.replaceChildren(kanj(k,r));scrollTo(0,0);enter()};
 const na=k=>xiangy({shi:'cao',qian:'zhuang',mei:'mei',zhi:'dian'}[k]);
 const an=()=>{
   if(!ting)return guiju();
@@ -184,7 +207,7 @@ const zhiv=(r)=>{const my=++live,t=S.now(),k=narrow()?.86:Math.min(1,Math.max(.8
 const JI={zhu:['主意','听完这些，你心里有几分主意了？写一句给自己，不写也行。','写一句'],yan:['验辞','等事情有了着落，回来补一句后来如何。','补一句']};
 const bj=(r,k,then)=>{const box=el('div',{class:'yan '+k+'1'}),[h,say,add]=JI[k],lab=T(k==='zhu'?'眼下的主意':'后来如何'),
   kan=()=>box.replaceChildren(zhi('yanci',bt('h2',h),r[k]?el('p',{class:'keci'},raw(r[k].s)):el('p',{text:T(say)}),r[k]&&el('p',{class:'xiao',text:WEN.jiri(r[k].t,k)}),el('button',{class:'xz',type:'button',on:{click:()=>xie2()}},el('span',{text:T(r[k]?'改一改':add)})))),
-  xie2=()=>{const t=el('textarea',{maxlength:EN?'160':'60','aria-label':lab,placeholder:lab}),fin=()=>{kan();then?.()};t.value=r[k]?r[k].s:'';box.replaceChildren(...(k==='yan'&&r.zhu?[zhi('dangshi',el('p',{},T('当时你想的是：'),raw(r.zhu.s)))]:[]),el('div',{class:'jian'},t),el('div',{class:'an2'},qt('写好了',()=>{const x=t.value.trim();if(x)r[k]={s:x,t:Date.now()};else delete r[k];save();if(RE.wei.test(x.replace(/’/g,"'")))return kan('care');fin()},'zhu'),qt('不写了',fin)));t.focus({preventScroll:true});box.scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'})};
+  xie2=()=>{const t=el('textarea',{maxlength:EN?'160':'60','aria-label':lab,placeholder:lab}),fin=()=>{kan();then?.()};t.value=r[k]?r[k].s:'';box.replaceChildren(...(k==='yan'&&r.zhu?[zhi('dangshi',el('p',{},T('当时你想的是：'),raw(r.zhu.s)))]:[]),el('div',{class:'jian'},t),el('div',{class:'an2'},qt('写好了',()=>{const x=t.value.trim(),z=x.replace(/’/g,"'"),jiu=r[k]?.s;if(x)r[k]={s:x,t:Date.now()};else delete r[k];save();if(RE.wei.test(z))return kan('care');if(k==='zhu'&&x&&x!==jiu){if(lei1(r,z))return kan('zhu');if(!jiu){ss('song',r.id);return go('song')}}fin()},'zhu'),qt('不写了',fin)));t.focus({preventScroll:true});box.scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'})};
   kan();box.xie=xie2;return box};
 const dui2=r=>el('div',{class:'dui2'},bj(r,'zhu'),bj(r,'yan'));
 
@@ -241,7 +264,7 @@ const xia=()=>{++live;const L=mem.xia;let sure=0,xz=null;
       it=el('div',{class:'qz'},el('button',{class:'qb',type:'button',on:{click:()=>open(r)}},el('span',{class:'shu1'},el('b',{},r.v?guaxiao(S.ben(r.v)):null,WEN.qianm(r)),el('span',{},r.q?raw(r.q):r.m>=0?WEN.wenshi(r.m):T('默念未写')),el('small',{text:WEN.qiank(r)}),yc)),tag);
     tag.addEventListener('click',()=>{const was=xz&&xz.z===it;for(const q of document.querySelectorAll('.qy'))q.setAttribute('aria-expanded','false');xz?.remove();xz=null;if(was)return;const y=bj(r,'yan',()=>{kan();xz?.remove();xz=null;tag.setAttribute('aria-expanded','false');tag.focus({preventScroll:true})});xz=el('div',{class:'xiezi'},y);xz.z=it;let l=it;while(l.nextElementSibling&&l.nextElementSibling.offsetTop===it.offsetTop)l=l.nextElementSibling;l.after(xz);tag.setAttribute('aria-expanded','true');y.xie()});kan();return it};
   return[tou('卦箧',...(L.length?['从前问过的，都收在这里，只有你这一处看得见。','事情过后，回来补一句后来如何。古人管它叫验辞。']:['箧里还是空的。问过一卦，自会收进来。'])),L.length?el('div',{class:'qianzi'},L.map(zhang)):null,
-  el('div',{class:'an2'},qt('去案前','#an'),L.length>0&&qt('一把火烧了',e=>{if(!sure){sure=1;xie(e.currentTarget.firstChild,T('当真要烧'));return}mem.xia=[];save();show()}))]};
+  el('div',{class:'an2'},qt('去案前','#an'),L.length>0&&qt('一把火烧了',e=>{if(!sure){sure=1;xie(e.currentTarget.firstChild,T('当真要烧'));return}mem.xia=[];mem.shao=Date.now();save();show()}))]};
 
 /* ───── 历书 ───── */
 let liD=null,zeW='';                                                                      // liD：翻到哪一天。zeW：择日选的哪一件，翻了日子也还记着
@@ -289,28 +312,52 @@ const pan=()=>{++live;const t=S.now(),yy=t.yy;let y=mem.sheng||1990,nan=mem.nan?
     zhi('xiao',el('p',{text:T('《葬书》：气乘风则散，界水则止。古人聚之使不散，行之使有止，故谓之风水。')}),el('p',{text:T('《宅经》：宅以形势为身体，以泉水为血脉，以土地为皮肉，以草木为毛发，以舍屋为衣服，以门户为冠带。')}))]};
 
 /* ───── 下山 ───── */
-const shan=()=>{++live;const w=innerWidth,h=innerHeight,c=cv(w,h,c=>HUA.xia(c,w,h));return el('div',{class:'xiashan'},c,el('div',{class:'xsz'},zhi('duan',bt('h1','善为易者不占'),el('p',{class:'wen',text:T('荀子　大略')})),zhi('zhu',el('p',{text:T('卦看得多了，心里自会有卦。到那一天，就不必再上山来。')})),zhi('',el('p',{text:T('师父留的话，就这一句。你慢走，山路滑。')})),
+const shan=()=>{++live;const w=innerWidth,h=innerHeight,c=cv(w,h,c=>HUA.xia(c,w,h,{night:hei()}));return el('div',{class:'xiashan'},c,el('div',{class:'xsz'},zhi('duan',bt('h1','善为易者不占'),el('p',{class:'wen',text:T('荀子　大略')})),zhi('zhu',el('p',{text:T('卦看得多了，心里自会有卦。到那一天，就不必再上山来。')})),zhi('',el('p',{text:T('师父留的话，就这一句。你慢走，山路滑。')})),
   el('div',{class:'ju heng xiao'},el('p',{text:T('此处所据：《周易》经传，朱子《易学启蒙》定读法，《梅花易数》起数，焦延寿《易林》，《协纪辨方书》，《葬书》《宅经》。画、批与白话，皆新作。')}),el('p',{text:T('卦供你静一静，想一想，不可据以定医药、断官司、投钱财。')}))))};
+
+/* ───── 送行 ───── 写完主意，童子送到院门口，像立规矩那样单独一页。话随那句主意变：害人的、赌钱的劝一句，病、官司、钱，先叫人去问、去算 */
+const songci=(r,z)=>{const q=(r.q||'')+' '+z;
+  return RE.hai.test(z)?['这个主意，先放一放。','心里有气，先去山下走一圈。']:RE.du.test(z)?['这个主意，先放一放。','手痒的时候，去劈柴。']:RE.you.test(z)&&z.length<(EN?44:15)?['还没有主意，也不要紧。','山路还长，路上慢慢想。']:RE.fang.test(z)?['先放一放，也好。','山路还长，路上慢慢想。']:
+    RE.yi.test(q)?['既有了主意，先去问大夫。','病上的事，听大夫的。早些下山，别耽搁。']:RE.song.test(q)?['既有了主意，先找人问问。','官司上的事，听懂律的人说了再办。']:RE.cai.test(q)?['既有了主意，账再算一遍。','钱上的事，隔一夜再办，也不迟。']:['既有了主意，就去办吧。',hei()?'天黑了，山路不好走。这盏灯，你提着。':'山路还长，天黑前能到家。']};
+const song=()=>{const r=mem.xia.find(q=>q.id===(ss('song')||ss('cur')));if(!r||!r.zhu){location.replace('#an');return[]}const z=r.zhu.s.replace(/’/g,"'");++live;if(RE.wei.test(z)||lei1(r,z)){main.className='v-an';return kanj(RE.wei.test(z)?'care':'zhu')}where={k:'song'};const[a,b]=songci(r,z),kan1=el('button',{class:'xz',type:'button',on:{click:()=>open(r)}},el('span',{text:T('再看一眼')})),duan=t=>EN?T(t):F(t).match(/[^，。]+[，。]/g).map(x=>el('span',{class:'nb'},raw(x))),W=document.documentElement.clientWidth,di1=innerHeight<520&&W>innerHeight*1.05,w=di1?Math.min(560,W*.56):narrow()?W:Math.min(1360,W-(W<1000?40:90)),h=di1?Math.min(200,innerHeight*.5):narrow()?Math.min(300,innerHeight*(innerHeight<620?.30:.34),W*.74):Math.min(400,innerHeight*(EN?.42:.40),w*.27);
+  return[el('div',{class:'songx'},zhi('song1',el('h1',{},duan(a)),el('p',{},duan(b))),el('div',{class:'song2'},cv(w,h,c=>HUA.song(c,w,h,{night:hei()}))),el('div',{class:'an2'},qt('下山','#shan','zhu'),kan1))]};
+
+/* ───── 松下小坐 ───── 不问也好。字慢慢退去，画慢慢展开，童子说一句就走开。没有打卡，没有时辰，风、雨、泉由人自己开 */
+let zp=null,zuo=null;const quzuo=()=>zp??=new Promise((ok,no)=>{const s=document.createElement('script');s.src=YU.gen+'zuo.js'+YU.v;s.onload=()=>ok();s.onerror=()=>{zp=null;s.remove();no(Error('zuo.js'))};document.head.append(s)});
+const kaizuo=async()=>{if(zuo)return;const me=zuo={},tw=ms=>new Promise(r=>setTimeout(r,calm?Math.min(ms,60):ms));window.YIN?.zuo(1);
+  try{await Promise.all([quzuo(),tw(1000)])}catch(e){if(zuo===me){zuo=null;go('men')}return}if(zuo!==me)return;
+  const ren=el('p',{class:'zshuo','aria-live':'polite'}),an3=['风','雨','泉'].map((t,i)=>{const k=['feng','yu','quan'][i],b=el('button',{type:'button','aria-pressed':'false','aria-label':T('听'+t),on:{click:()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));me.h.ting(k,on);window.YIN?YIN.ting(k,on):quyin().then(()=>{if(zuo===me)YIN.ting(k,on)})}}},EN?el('span',{text:T(t)}):el('span',{class:'mo',text:t}));return b}),
+    box=el('section',{id:'zuo',tabindex:'-1','aria-label':T('松下小坐')},ren,el('div',{class:'zt'},!yt.hidden&&el('div',{class:'zt1',role:'group','aria-label':T('听')},el('i',{class:'zl','aria-hidden':'true',text:T('听')}),an3),el('a',{class:'qi',href:'#men'},el('span',{text:T('起身')}))));
+  document.body.append(box);const h=me.h=ZUO.kai(box,{night:()=>hei(),yue:()=>S.now().lu.d,calm,zhen:()=>window.YIN?YIN.zhen():0});me.box=box;box.focus({preventScroll:true});
+  /* 一会儿不动，字就淡下去；动一动，又看得见 */
+  let ji=0,shui=0;const xing=()=>{box.classList.remove('zjing');clearTimeout(ji);ji=setTimeout(()=>box.classList.add('zjing'),6500);liang()};for(const k of['pointermove','pointerdown','keydown','focusin'])box.addEventListener(k,xing,{passive:true});me.xie=()=>{clearTimeout(ji);clearTimeout(shui);mie()};
+  /* 看着画的时候，别让手机自己黑屏；半个钟头没动过，多半睡着了，由它黑去 */
+  const mie=()=>{try{me.deng?.release?.()}catch(e){}me.deng=null},liang=async()=>{clearTimeout(shui);shui=setTimeout(mie,18e5);if(zuo!==me||document.hidden||me.deng&&!me.deng.released||me.deng===0||!navigator.wakeLock||document.featurePolicy?.allowsFeature?.('screen-wake-lock')===false)return;me.deng=0;try{const d=await navigator.wakeLock.request('screen');if(zuo===me)me.deng=d;else d.release()}catch(e){}};liang();me.liang=liang;document.addEventListener('visibilitychange',liang);
+  const tz=h.zou();await h.zhan();if(zuo!==me)return;h.dong();box.classList.add('kai');xing();await tw(500);if(zuo!==me)return;
+  ren.replaceChildren(...(EN?T('不问也好。你坐着，我去添水。').match(/[^.]+\./g).map(t=>el('span',{text:t.trim()+' '})):['不问也好。','你坐着，','我去添水。'].map(t=>el('span',{text:t}))));ren.classList.add('lai');await new Promise(r=>setTimeout(r,EN?8200:7200));if(zuo!==me)return;ren.classList.remove('lai');await tw(1500);if(zuo===me)tz?.qu()};
+const guanzuo=()=>{const me=zuo;if(!me)return;zuo=null;me.xie?.();me.h?.guan();document.removeEventListener('visibilitychange',me.liang);if(window.YIN){YIN.zuo(0);if(!qile||!youyin())YIN.xie()}const b=me.box;if(!b)return;if(b.contains(document.activeElement))$('.sb',gate)?.focus({preventScroll:true});if(calm)return b.remove();b.inert=true;b.animate([{opacity:1},{opacity:0}],{duration:1300,easing:'ease-in-out',fill:'forwards'}).finished.then(()=>b.remove()).catch(()=>b.remove())};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&zuo&&!dlg.open)go('men')});
 
 /* ───── 去处 ───── */
 const gz=a=>/^[6-9]{6}$/.test(a||'')?[...a].map(Number):null;
-const VIEW={an:()=>an(),shi,qian,mei,zhi:a=>zhiv(a&&/^[0-5]{3}$/.test(a)?[...a].map(Number):null),g:a=>gz(a)?guav(gz(a),zhao(r=>r&&r.v&&r.v.join('')===a)):an(),s:(a,b)=>gz(a)?guav(gz(a),{m:/^[0-7]$/.test(b||'')?+b:-1,pang:1}):an(),ce:a=>ce(+a||0),xia,li,pan,shan};
+const VIEW={an:()=>an(),song,shi,qian,mei,zhi:a=>zhiv(a&&/^[0-5]{3}$/.test(a)?[...a].map(Number):null),g:a=>gz(a)?guav(gz(a),zhao(r=>r&&r.v&&r.v.join('')===a)):an(),s:(a,b)=>gz(a)?guav(gz(a),{m:/^[0-7]$/.test(b||'')?+b:-1,pang:1}):an(),ce:a=>ce(+a||0),xia,li,pan,shan};
 const go=h=>{if(location.hash==='#'+h)show();else location.hash=h};
 /* 头一回进门：六枚签底下各垂一句注，过一会儿自己收起，碰一碰也收起，往后不再出来 */
-let renz=0;
-const ren=()=>{if(mem.ren||renz)return;renz=1;const q=$('#qian'),t0=Date.now(),K=['pointerdown','keydown','wheel','touchmove'],off=e=>{if(Date.now()-t0<900)return;clearTimeout(h);setTimeout(()=>q.classList.remove('ren'),e&&e.type==='pointerdown'?380:0);for(const k of K)removeEventListener(k,off,true);mem.ren=1;save()},h=setTimeout(off,narrow()?6000:8000);q.classList.add('ren');for(const k of K)addEventListener(k,off,{passive:true,capture:true})};
+let renz=0;const yaoyi=()=>{if(!mem.jj&&!calm)jj.classList.add('yao2')};
+const ren=()=>{if(mem.ren||renz)return;renz=1;const q=$('#qian'),t0=Date.now(),K=['pointerdown','keydown','wheel','touchmove'],off=e=>{if(Date.now()-t0<900)return;clearTimeout(h);setTimeout(()=>q.classList.remove('ren'),e&&e.type==='pointerdown'?380:0);for(const k of K)removeEventListener(k,off,true);mem.ren=1;save();yaoyi()},h=setTimeout(off,narrow()?6000:8000);q.classList.add('ren');for(const k of K)addEventListener(k,off,{passive:true,capture:true})};
 const enter=()=>{if(!calm)main.animate([{transform:'translateX(-26px)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.7,.3,1)'})};
 let yi=0;                                                                                // 头一回进门不抢焦点
-const show=keep=>{cang();if(dlg.open)dlg.close();const[k,a,a2]=(location.hash.slice(1)||'men').split('-'),f=VIEW[k],y=scrollY;dong=0;if(k!=='an')ting=0;where={k:f?k:'men'};jj.classList.remove('shou');document.documentElement.dataset.v=document.body.dataset.v=f?(k==='s'?'g':k):'men';for(const n of document.querySelectorAll('#qian a')){const on=n.hash==='#'+({shi:'an',qian:'an',mei:'an',zhi:'an',g:'an',s:'an'}[k]||k);on?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current')}
-  if(!f){++live;liD=null;main.hidden=true;gate.hidden=false;main.replaceChildren();paintGate();scrollTo(0,0);di();return}
-  if(!jin){jin=1;if(document.readyState==='complete')beizi()}
+const show=keep=>{cang();if(dlg.open)dlg.close();const[k,a,a2]=(location.hash.slice(1)||'men').split('-'),f=VIEW[k],y=scrollY;dong=0;if(k!=='an')ting=0;where={k:f?k:'men'};jj.classList.remove('shou');document.documentElement.dataset.v=document.body.dataset.v=f?(k==='s'?'g':k):'men';document.body.classList.toggle('zuoz',k==='zuo');for(const n of document.querySelectorAll('#qian a')){const on=n.hash==='#'+({shi:'an',qian:'an',mei:'an',zhi:'an',g:'an',s:'an',song:'an'}[k]||k);on?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current')}
+  if(!f){++live;liD=null;main.hidden=true;gate.hidden=false;main.replaceChildren();menhua();paintGate();scrollTo(0,0);di();k==='zuo'?kaizuo():guanzuo();return}
+  guanzuo();
+  if(!jin){jin=1;if(mem.ren)yaoyi();if(document.readyState==='complete')beizi()}
   ren();
   gate.hidden=true;main.hidden=false;di();main.className='v-'+(k==='s'?'g':k);main.replaceChildren(...[f(a,a2)].flat().filter(Boolean));if(keep===1)scrollTo(0,y);else{scrollTo(0,0);enter();if(yi)main.focus({preventScroll:true})}yi=1};
 /* ───── 语言：换一张表，重铺一遍；所问的事、看到哪里都留着 ───── */
 const QIAN={an:'案前',pan:'罗盘',li:'历书',ce:'易册',xia:'卦箧',shan:'下山'},MEN=gate.innerHTML;
 const mian=()=>{const h=$('#hui'),q=$('#qian');for(const a of q.querySelectorAll('a')){const t=QIAN[a.hash.slice(1)];a.replaceChildren(...(EN?[mo(t),el('span',{text:WEN.qian[a.hash.slice(1)]})]:[raw(F(t))]),el('small',{class:'renj',text:WEN.renj[a.hash.slice(1)]}))}
   q.setAttribute('aria-label',F(T('去处')));for(const[b,t]of[[jj,'讲解'],[yu,'语言']])b.firstElementChild.replaceChildren(...(EN?[mo(t),el('span',{text:T(t)})]:[raw(F(t))]));yinbiao();yu.setAttribute('aria-label',YU.l==='ying'?'Language':F('语言')+' Language');h.replaceChildren(raw(F('松下问卦')));if(EN)h.setAttribute('aria-label',T('松下问卦'));else h.removeAttribute('aria-label');document.title=EN?T('松下问卦')+': an I Ching reading':F('松下问卦');
-  gate.innerHTML=EN?WEN.men(F):F(MEN);menS='';for(const b of yx.children)b.setAttribute('aria-checked',String(b.dataset.l===YU.l))};
+  gate.innerHTML=EN?WEN.men(F):F(MEN);menS='';menhua();for(const b of yx.children)b.setAttribute('aria-checked',String(b.dataset.l===YU.l))};
 /* 公开那一份：三种语言各有网址。挑了哪种，网址就写哪种，往回翻也不乱 */
 let ji=document.documentElement.dataset.gong===undefined?'':location.href.split('#')[0];
 const zheng=()=>{if(ji&&location.href.split('#')[0]!==ji)try{history.replaceState(null,'',ji+location.hash)}catch(e){}};
@@ -324,8 +371,7 @@ yx.addEventListener('keydown',e=>{const a=[...yx.children],i=a.indexOf(document.
 document.addEventListener('pointerdown',e=>{if(!yx.hidden&&!yx.contains(e.target)&&!yu.contains(e.target))yk(false)});
 const start=async d=>{if(d&&d.ask)ask={...ask,...d.ask};if(d&&d.ting)ting=1;await huan(YU.l,1);
   const w=document.createElement('canvas');w.width=w.height=192;{const q=w.getContext('2d'),r=INK.RNG(5);for(let i=0;i<192;i+=2){q.fillStyle=`rgba(70,48,18,${.03+r()*.045})`;q.fillRect(0,i,192,1);q.fillStyle=`rgba(255,240,205,${.02+r()*.04})`;q.fillRect(i,0,1,192)}for(let i=0;i<600;i++){q.fillStyle=`rgba(60,40,15,${r()*.08})`;q.fillRect(r()*192,r()*192,1+r()*5,.7)}}document.documentElement.style.setProperty('--juan',`url(${w.toDataURL()})`);
-  addEventListener('popstate',zheng);addEventListener('hashchange',()=>{if(mute){mute=0;return}show()});let tm=0,ow=innerWidth;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!gate.hidden)paintGate();else if(Math.abs(innerWidth-ow)>60&&!/^(shi|qian|mei|zhi)$/.test(document.body.dataset.v))show(1);ow=innerWidth},180)});
-  if(!location.hash||location.hash==='#men')show();else ziti().then(()=>show());setInterval(()=>{if(!gate.hidden)paintGate()},30000);const w2=()=>(window.requestIdleCallback||setTimeout)(()=>{quyin();beizi()},{timeout:3000});document.readyState==='complete'?w2():addEventListener('load',w2)};
-if(!mem.jj&&!calm)jj.classList.add('yao2');
+  document.fonts?.ready.then(()=>{if(!gate.hidden&&menS)paintGate()});addEventListener('popstate',zheng);addEventListener('hashchange',()=>{if(mute){mute=0;return}show()});let tm=0,ow=innerWidth,oh=innerHeight;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(()=>{const v=document.body.dataset.v;if(!gate.hidden)paintGate();else if(Math.abs(innerWidth-ow)>60&&!/^(shi|qian|mei|zhi)$/.test(v)||v==='song'&&where.k==='song'&&Math.abs(innerHeight-oh)>90)show(1);ow=innerWidth;oh=innerHeight},180)});       // 送行那一页还看高矮：写完字，手机的键盘收下去，画要重铺一遍
+  if(!location.hash||location.hash==='#men')show();else ziti().then(()=>show());setInterval(()=>{if(!document.hidden)daoke();if(!gate.hidden)paintGate()},30000);const w2=()=>(window.requestIdleCallback||setTimeout)(()=>{quyin();quzuo().catch(()=>{});beizi()},{timeout:3000});document.readyState==='complete'?w2():addEventListener('load',w2)};
 start({});
 }

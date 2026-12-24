@@ -3,7 +3,7 @@ const YU={l:'jian',L:['jian','fan','ying'],
   HL:{jian:'zh-Hans',fan:'zh-Hant',ying:'en'},LU:{jian:'zh/',fan:'zh-hant/',ying:'en/'},  // LU：公开那一份里，三种语言各有一个网址
   FILE:{jian:[],fan:['fan.js'],ying:['jingy.js','ying.js','jiangy.js']},p:{},
   ZI:{jian:['mashan-0','zhimang','wenkai-0'],fan:['yuji-0','wenkai-0','wenkaif-0'],ying:['mashan-0','fondamento','alegreya','alegreyai']},                // 门前先要的几份字
-  gen:'',v:'',zv:{"alegreya":"?v=177d2f7c","alegreyai":"?v=65272f44","fondamento":"?v=a0a33da1","mashan-0":"?v=c4f71c8e","wenkai-0":"?v=55ba339b","wenkaif-0":"?v=d302f875","yuji-0":"?v=02b40f57","zhimang":"?v=e4035276"},                                                                       // gen：文件都从这里取，网页在哪一层都一样
+  gen:'',v:'',zv:{"alegreya":"?v=177d2f7c","alegreyai":"?v=65272f44","fondamento":"?v=a0a33da1","mashan-0":"?v=7e77026b","wenkai-0":"?v=18898ffd","wenkaif-0":"?v=592e6fa8","yuji-0":"?v=16b0b2eb","zhimang":"?v=e4035276"},                                                                       // gen：文件都从这里取，网页在哪一层都一样
   f:s=>s,                                                                                 // 简体出字；繁体时由 fan.js 换成转写
   ren(ls=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']){
     for(const x of ls){const s=String(x).toLowerCase();if(/^(zh|yue)\b/.test(s))return/hans/.test(s)?'jian':/hant|-(tw|hk|mo)\b|^yue/.test(s)?'fan':'jian';if(/^en\b/.test(s))return'ying'}return'ying'},
