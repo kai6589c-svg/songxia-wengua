@@ -186,9 +186,39 @@ add({
     [[[76,112],[94,116],[110,110]],[[78,150],[96,155],[114,149]],[[122,84],[141,89],[160,84]],[[121,130],[141,135],[161,130]],[[174,98],[190,103],[206,98]],[[168,142],[186,147],[203,142]],[[222,136],[234,141],[247,138]],[[213,168],[228,173],[242,170]],[[80,196],[98,200],[118,192]],[[121,186],[141,190],[161,186]],[[164,190],[183,194],[201,196]],[[30,256],[40,262],[50,254]]].forEach(a=>B(a,2.6,.7));B([[84,276],[104,250],[150,236],[196,240],[226,250]],3.2,.72);B([[88,284],[124,284],[172,300],[214,326]],3.2,.66);B([[90,276],[116,306],[124,352],[118,404]],3.4,.74);
     for(let i=0;i<7;i++)this.blot(ox+this.R(70,220)*s,oy+this.R(240,400)*s,this.R(24,50)*s,.05)},
 });
+/* 案头器物：都是极淡的墨，垫在字底下，看得见，不抢眼 */
+const fang=(x,y,w,h,r,n=6)=>{const o=[];for(const[cx,cy,a]of[[x+w-r,y+r,-90],[x+w-r,y+h-r,0],[x+r,y+h-r,90],[x+r,y+r,180]])for(let i=0;i<=n;i++){const t=(a+90*i/n)*Math.PI/180;o.push([cx+Math.cos(t)*r,cy+Math.sin(t)*r])}return o},
+  mi=(a,n=8)=>{const o=[];a.forEach((q,i)=>{const b=a[(i+1)%a.length],m=Math.max(1,Math.round(Math.hypot(b[0]-q[0],b[1]-q[1])/n));for(let j=0;j<m;j++)o.push([lerp(q[0],b[0],j/m),lerp(q[1],b[1],j/m)])});return[...o,o[0]]},
+  wan=(a,m=7,he=0)=>{const n=a.length,o=[],at=i=>he?a[(i+n)%n]:a[clamp(i,0,n-1)];for(let i=0;i<n-(he?0:1);i++)for(let j=0;j<m;j++){const t=j/m,A=at(i-1),b=at(i),C=at(i+1),D=at(i+2);o.push([0,1].map(z=>.5*((2*b[z])+(-A[z]+C[z])*t+(2*A[z]-5*b[z]+4*C[z]-D[z])*t*t+(-A[z]+3*b[z]-3*C[z]+D[z])*t*t*t)))}if(!he)o.push(a[n-1]);return o};
+/* 一管笔：从笔尖 (a,b) 起，长 L，朝 r 方向 */
+const bi=(p,a,b,L,r,z,al)=>{const P=t=>[a+Math.cos(r)*L*t,b+Math.sin(r)*L*t],q=[],m=[],T=Math.min(.24,z*5.4/L);for(let i=0;i<=12;i++)q.push(P(T+(1-T)*i/12));p.brush(q,{w:z,a:al,c:[122,88,46],f:()=>1,j:.08});p.brush(q.map(e=>[e[0]+Math.sin(r)*z*.22,e[1]-Math.cos(r)*z*.22]),{w:z*.26,a:al*.55,c:[214,190,140],f:()=>1});p.brush([P(T),P(T+.035)],{w:z*1.12,a:al,c:[66,44,22],f:()=>1,j:0});p.brush([P(.965),P(1)],{w:z*1.08,a:al,c:[66,44,22],f:()=>1,j:0});
+  for(let i=0;i<=9;i++)m.push(P(T-T*i/9));p.brush(m,{w:z*1.5,a:Math.min(.8,al+.14),f:t=>t<.34?.72+t*.82:(1-t)**.8*1.4,j:.05})};
+const QI={
+  /* 砚与笔：俯看，搁在笺的左手边 */
+  yan:(p,w,h)=>{const x=w-80,y=8,W=76,H=112,B=(a,z,al)=>p.brush(mi(a,6),{w:z,a:al,f:()=>1,j:.4}),wai=fang(x,y,W,H,8);
+    p.blot(x+W*.46,y+H*.97,56,.13,p.ink,.42);p.poly(wai,1,[172,161,130]);p.poly(wai,.10);const nei=fang(x+7,y+7,W-14,H-14,7);p.poly(nei,.10);
+    const tang=wan([[x+8,y+46],[x+18,y+37],[x+W*.5,y+32],[x+W-18,y+37],[x+W-8,y+46]],8);p.poly([...tang,[x+W-8,y+14],[x+W-14,y+8],[x+14,y+8],[x+8,y+14]],.58);p.brush(tang,{w:1.6,a:.5,f:()=>1});p.line(wan([[x+14,y+15],[x+W*.4,y+12.5],[x+W*.62,y+13]],6),1.3,.35,[214,206,176]);
+    for(let i=0;i<3;i++)p.brush(wan([[x+20+i*5,y+94-i*5],[x+30+i*3,y+70-i*3],[x+46+i*2,y+58],[x+58-i*3,y+66+i*6]],6),{w:7-i*2,a:.09,f:t=>Math.sin(Math.PI*Math.min(1,.1+t*.9)),j:.5,dry:0});
+    B(wai,2.1,.52);B(nei,1.1,.34);bi(p,w-98,16,h-24,1.50,6.2,.62)},
+  /* 掷钱的木盘 */
+  pan2:(p,w,h)=>{const W2=[104,68,30],o=fang(6,6,w-12,h-12,26,10),n=fang(17,17,w-34,h-34,18,10),c=p.c;p.blot(w/2,h-9,w*.5,.12,p.ink,.08);p.poly(o,1,[184,158,110]);p.poly(n,1,[193,169,121]);c.save();c.beginPath();n.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath();c.clip();
+    const jie=[[w*.23,h*.36,17],[w*.76,h*.68,13]];for(let y=18;y<h-14;y+=p.R(4.5,9)){const q=[];for(let i=0;i<=60;i++){const X=16+(w-32)*i/60;let Y=y+(fbm(X*.006,y*.02+4,3)-.5)*24;for(const[a,b,r]of jie){const d=(X-a)/(r*3.6),u=y-b;Y+=(u<0?-1:1)*r*.92*Math.exp(-d*d)*Math.exp(-Math.abs(u)/(r*1.8))}q.push([X,Y])}p.brush(q,{w:p.R(.8,1.9),a:p.R(.10,.25),c:W2,f:()=>1,j:.8})}
+    for(const[a,b,r]of jie)for(let i=1;i<4;i++)p.brush(wan(p.oval(a+p.R(-1,1),b+(fbm(a*.006,b*.02+4,3)-.5)*24,r*.95*i/3.2,r*.42*i/3.2,0,9),4,1),{w:1.2,a:.28,c:W2,f:()=>1,j:.5});
+    const g=c.createLinearGradient(0,17,0,h-17);g.addColorStop(0,'rgba(50,30,10,.22)');g.addColorStop(.09,'rgba(50,30,10,.05)');g.addColorStop(.6,'rgba(50,30,10,0)');c.fillStyle=g;c.fillRect(0,0,w,h);c.restore();
+    p.brush(mi(o),{w:2.4,a:.46,f:()=>1,j:.4});p.brush(mi(n),{w:1.5,a:.36,f:()=>1,j:.4})},
+  /* 案沿：翘头案，案上笔山、水盂、几册书 */
+  an:(p,w,h)=>{const y=h-42,x0=w*.03,x1=w*.97,B=(a,z,al,c,f=()=>1)=>p.brush(a,{w:z,a:al,c,f,j:.4}),H2=(a,b,Y,n=60)=>{const q=[];for(let i=0;i<=n;i++)q.push([lerp(a,b,i/n),Y+(fbm(i*.21,Y*.1,2)-.5)*1.6]);return q};
+    p.poly([[x0,y],[x1,y],[x1,y+13],[x0,y+13]],.15,p.zhe);B(H2(x0,x1,y),2,.38);B(H2(x0,x1,y+13),1.6,.32);for(let i=0;i<3;i++)B(H2(x0+20,x1-20,y+3.4+i*3.2),.8,.12);
+    for(const[X,d]of[[x0,-1],[x1,1]])B(wan([[X,y+13],[X+d*8,y+9],[X+d*13,y-2],[X+d*11,y-13],[X+d*4,y-17],[X,y-12],[X+d*4,y-7]],6),2.1,.42,p.ink,t=>1-t*.5);
+    for(const[X,d]of[[lerp(x0,x1,.09),1],[lerp(x0,x1,.91),-1]]){for(const o of[0,16])B([[X+d*o,y+14],[X+d*o-d*1.4,h+3]],1.8,.30);B(wan([[X+d*17,y+34],[X+d*24,y+33],[X+d*29,y+26],[X+d*37,y+27],[X+d*43,y+21],[X+d*56,y+16]],6),1.6,.30)}
+    const sx=lerp(x0,x1,.17),S=wan([[-52,0],[-47,-12],[-37,-18],[-29,-11],[-20,-25],[-11,-30],[-3,-19],[4,-36],[11,-39],[19,-20],[28,-27],[36,-22],[43,-10],[50,-7],[54,0]],5).map(q=>[sx+q[0],y+q[1]-1]);
+    bi(p,sx-64,y-31,166,.05,5,.40);p.poly([...S],1,[178,172,138]);p.poly(S,.10,p.qing);p.brush(S,{w:2.2,a:.44,f:()=>1,j:.6});for(const[a,b]of[[-29,-11],[-3,-19],[19,-20]])B([[sx+a,y+b],[sx+a-3,y+b*.42]],1.2,.28);bi(p,sx-46,y-16,156,-.045,4.6,.46);
+    const yx=lerp(x0,x1,.295),yu=wan([[-20,0],[-28,-9],[-28,-19],[-17,-28],[17,-28],[28,-19],[28,-9],[20,0]],5).map(q=>[yx+q[0],y+q[1]-1]);p.poly(yu,.15,p.qing);p.brush([...yu,yu[0]],{w:1.9,a:.40,f:()=>1,j:.4});const k=p.oval(yx,y-29,16,4,0,24);p.poly(k,.3);p.brush([...k,k[0]],{w:1.5,a:.42,f:()=>1});
+    const shu1=(X,Y,L,H,al)=>{const q=[[X,Y],[X+L,Y],[X+L,Y-H],[X,Y-H]];p.poly(q,.20,p.qing);for(let i=1;i<5;i++)B([[X+5,Y-H*i/5],[X+L-1,Y-H*i/5]],.7,.2);B([[X+L,Y-H],[X+3,Y-H],[X,Y-H+2],[X-1.4,Y-H*.5],[X,Y-2],[X+3,Y],[X+L,Y]],1.9,al);B([[X+L,Y-H],[X+L-1,Y]],1.1,al*.7);for(const t of[.06,.12])B([[X+L*t,Y-H],[X+L*t,Y]],1.2,.28)},bx=lerp(x0,x1,.79);shu1(bx,y-1,136,14,.40);shu1(bx+9,y-16,122,12,.38);shu1(bx-3,y-29,128,11,.36)},
+};
 /* 小六壬六处：食指根 食指尖 中指尖 无名指尖 无名指根 中指根 */
 const JIE=[[97,174],[92,90],[141,58],[192,78],[184,170],[141,160]];
 /* 六爻：从下往上，一笔一画 */
 const yaoxiang=(cv,v,w=150,h=180,o={})=>bai(cv,w,h,p=>{const n=v.length,g=h/6.4;v.forEach((x,i)=>{const y=h-g*(i+.72),c=o.zhu?p.zhu:p.ink,a=w*(o.mark===0?.06:.16),b=w*(o.mark===0?.94:.84),m=(a+b)/2,q=(s,e)=>{const P=[];for(let j=0;j<=12;j++){const t=j/12;P.push([lerp(s,e,t),y+Math.sin(t*3+i)*g*.035-t*g*.05])}p.brush(P,{w:g*.44,a:.92,c,f:t=>.92+.08*Math.cos(t*TAU)-.10*t,j:.16,dry:.7})};x%2?q(a,b):(q(a,m-w*.07),q(m+w*.07,b));if(o.mark!==0&&(x===9||x===6)){const X=w*.93,r=g*.2;if(x===9){const O=p.oval(X,y,r,r,0,20);p.brush([...O,O[0]],{w:g*.09,a:.95,c:p.zhu,f:()=>1})}else{p.brush([[X-r,y-r],[X+r,y+r]],{w:g*.1,a:.95,c:p.zhu});p.brush([[X+r,y-r],[X-r,y+r]],{w:g*.1,a:.95,c:p.zhu})}}})},o.seed||7);
-return{W,H,Z,G,gua,zhou,ta,men,xia,yin,bai,WU,JIE,yaoxiang,shu,zi,Ink}
+return{W,H,Z,G,gua,zhou,ta,men,xia,yin,bai,WU,QI,JIE,yaoxiang,shu,zi,Ink}
 })();

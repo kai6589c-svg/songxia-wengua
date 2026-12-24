@@ -34,7 +34,7 @@ const o={...CI,
   /* 拓片：题在画旁的字，存下来的名字，分享时说的话 */
   tap:(n,b,r)=>({xiao:[`第${han(n)}卦　${S.quan(b)}`,r.m>=0?`占${CI.shi[r.m]}`:'']}),taname:n=>`松下问卦 ${S.MING[n-1]}`,fenx:(n,d)=>`《${S.MING[n-1]}》：${d}`,
   /* 验辞 */
-  yanri:t=>{const d=new Date(t),l=S.lunar(d.getFullYear(),d.getMonth()+1,d.getDate());return l?`${S.gz(l.y-4)}年${l.name}补记。`:''},
+  jiri:(t,k)=>{const d=new Date(t),l=S.lunar(d.getFullYear(),d.getMonth()+1,d.getDate());return l?`${S.gz(l.y-4)}年${l.name}${k==='zhu'?'记下':'补记'}。`:''},
   /* 易册、卦箧 */
   di:(n,b)=>`第${han(n)}卦　${S.quan(b)}`,
   qianm:r=>r.v?S.MING[S.NUM[S.ben(r.v)]-1]+(S.zhi(r.v)!==S.ben(r.v)?'之'+S.MING[S.NUM[S.zhi(r.v)]-1]:''):S.LR[r.r[2]],wenshi:m=>'问'+CI.shi[m],qiank:r=>r.k+(r.v?'':'，掐指'),
@@ -44,8 +44,8 @@ const o={...CI,
     yi:CI.jc[r.jc][0].replace(/ /g,'　'),ji:CI.jc[r.jc][1].replace(/ /g,'　'),
     xia:[[`${S.JC[r.jc]}日　${r.shen}${r.huang?'黄道':'黑道'}`,CI.jc[r.jc][2]],[`值宿${S.XIU[r.xiu]}${'木金土日月火水'[r.xiu%7]}${S.QIN[r.xiu]}`,'纳音'+r.nayin,`冲${S.SHU[r.chong]}　煞${r.sha}`],['喜神'+F(r.xi),'财神'+F(r.cai)],['彭祖百忌',...r.pz]],
     note:r.b===0?'今日逢子。彭祖说子不问卜，师父规矩松些，真有急事，仍可一问。':r.b===7?'彭祖说未日不服药，那是古话。该吃的药，照吃。':''}),
-  chen:i=>[S.ZHI[i],S.SHI[i]],shen:s=>s,
-  ri1:(d,r)=>[r.lu.name,`${r.dgz}日　${S.JC[r.jc]}日　${r.shen}`,`公历${han(d[1])}月${han(d[2])}日`],
+  chen:i=>[S.ZHI[i],S.SHI[i],`${(i*2+23)%24}–${(i*2+1)%24}`],shen:s=>s,
+  ri1:(d,r,n)=>({a:r.lu.name,b:`${d[0]}年${d[1]}月${d[2]}日`,w:'周'+'日一二三四五六'[r.wk],n:n===1?'明天':n===2?'后天':n+'天后',c:`${r.dgz}日　${S.JC[r.jc]}日　${r.shen}`}),
   /* 罗盘 */
   pan:{star:s=>[s,34],fang:g=>[g+F(g).replace('正',''),26]},
   zuoxiang:(z,x)=>`坐${z.n}向${x.n}`,
