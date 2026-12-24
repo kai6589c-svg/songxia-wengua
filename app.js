@@ -1,0 +1,255 @@
+{
+const $=(s,r=document)=>r.querySelector(s),S=SUAN,main=$('#ye'),gate=$('#men'),dlg=$('#jiang'),jj=$('#jj'),yu=$('#yu'),yx=$('#yuxuan');
+/* 当前语言：WEN 是句子与名目，J 是六十四卦，T 查单句，F 简转繁（只在写到页面上时转） */
+let WEN=HAN,J=JING,EN=false;const F=s=>YU.f(String(s)),T=s=>EN?WEN.t[s]??(console.warn('未译：'+s),s):s,raw=s=>document.createTextNode(s);
+const el=(t,a,...k)=>{const e=document.createElement(t);for(const i in a||{}){const v=a[i];if(v==null||v===false)continue;if(i==='on')for(const n in v)e.addEventListener(n,v[n]);else if(i==='text')e.textContent=F(v);else if(i==='class')e.className=v;else e.setAttribute(i,v===true?'':i==='aria-label'||i==='alt'||i==='placeholder'?F(v):v)}for(const c of k.flat(9))if(c!=null&&c!==false&&c!=='')e.append(typeof c==='string'?F(c):c);return e};
+const xie=(e,s)=>{e.textContent=F(s)},mo=t=>el('i',{class:'mo',lang:'zh-Hans','aria-hidden':'true',text:t});                       // mo：英文版里留着的书法大字
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,wait=async ms=>{await new Promise(r=>setTimeout(r,calm?20:ms));while(dlg.open)await new Promise(r=>dlg.addEventListener('close',r,{once:true}))};     // 听讲解时，起卦停着等
+const narrow=()=>innerWidth<760;
+
+/* 记在这一位看客自己这里：卦箧、生年、用哪种语言 */
+let mem={};
+const load=()=>{try{mem=JSON.parse(localStorage.getItem('songxia-wengua')||'{}')}catch(e){}return mem};
+const save=()=>{try{localStorage.setItem('songxia-wengua',JSON.stringify(mem))}catch(e){}};
+load();mem.xia=Array.isArray(mem.xia)?mem.xia:[];
+let ask={q:'',m:-1,note:''},live=0,ting=0;                                                 // live：起卦进行到第几回，换页即作废。ting：规矩听过了，离开案前即作废，下回进来再听
+
+/* 字体：画上要题字，先等它到 */
+const ziti=()=>Promise.all([['40px '+HUA.zi('MaShan'),F('松复')],['20px '+HUA.zi('WenKai'),F('太平大安')],['30px '+HUA.zi('ZhiMang'),F('雷在地中')]].map(a=>document.fonts.load(...a))).catch(()=>{});
+
+/* 版面小件 */
+const zhi=(c,...k)=>el('div',{class:'zi '+(c||'')},...k);                                 // 一块竖排字
+const qt=(t,f,c='',a={})=>typeof f==='string'?el('a',{class:'qt '+c,href:f,...a},el('span',{text:T(t)})):el('button',{class:'qt '+c,type:'button',on:{click:f},...a},el('span',{text:T(t)}));     // 竖字放在里层，旧浏览器的按钮也认
+const bt=(tag,t,a={})=>EN?el(tag,a,mo(t),el('span',{text:T(t)})):el(tag,{...a,text:t});                                        // 标题：英文版书法在前，英文在后
+const tou=(t,...say)=>zhi('tou',bt('h1',t),...say.map(x=>typeof x==='string'?el('p',{text:T(x)}):x));
+const cv=(w,h,f,a={})=>{const c=el('canvas',{'aria-hidden':'true',...a});c.style.width=w+'px';c.style.height=h+'px';f(c);return c};
+const guaimg=(v,w,h,o)=>cv(w,h,c=>HUA.yaoxiang(c,v,w,h,o));
+const da=(t,tag='h1')=>{if(EN)return el(tag,{text:t});const x=t.replace(/。$/,'');return el(tag,{text:x,style:`font-size:min(var(--da),calc((var(--g) - 10px)/${[...x].length+.2}))`})};
+const jing=n=>J[n-1],yuan=n=>JING[n-1],xiang=n=>HAN.xiang(n);
+const juan=(...k)=>el('div',{class:'juan'},...k);
+
+/* ───── 讲解：红签一张，处处都挂 ───── */
+let where={k:'men'};
+const jiangs={},jiang=w=>(jiangs[EN]??=(EN?JIANGY:JIANG)({el,S,J:JING,JY:window.JINGY,CI:WEN,guaxiao:b=>guaxiao(b),xiang}))(w);
+const openJ=()=>{cang();const o=jiang(where.get?{...where,...where.get()}:where),sec=o.d.map(([h,k])=>el('section',{},el('h3',{text:h}),k)),body=el('div',{class:'jb',tabindex:'0','aria-label':T('讲解正文')},sec,el('div',{class:'an2'},qt('明白了',()=>dlg.close(),'zhu')));
+  dlg.replaceChildren(el('div',{class:'jt'},EN?el('h2',{id:'jt'},mo('讲解'),el('span',{text:o.t})):el('h2',{id:'jt',text:'讲解　'+o.t}),el('button',{class:'he',type:'button',text:T('合上'),on:{click:()=>dlg.close()}}),el('div',{class:'jn'},o.d.map(([h],i)=>el('button',{type:'button',text:h,on:{click:()=>sec[i].scrollIntoView({block:'start',behavior:calm?'auto':'smooth'})}})))),body);
+  dlg.showModal();body.scrollTop=0;jj.classList.remove('yao2');if(!mem.jj){mem.jj=1;save()}};
+jj.addEventListener('click',openJ);dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+{let sy=0;addEventListener('scroll',()=>{const y=scrollY,end=y+innerHeight>document.documentElement.scrollHeight-70;if(y<90||end||y<sy-6)jj.classList.remove('shou');else if(y>sy+6)jj.classList.add('shou');if(Math.abs(y-sy)>6)sy=y},{passive:true})}
+
+/* ───── 小笺：鼠标停在签上或四物上便垂下来；手指按住不放也一样 ───── */
+const ts=$('#tishi');let tsE=null,tsT=0,tsH=0,chang=0,shou=0;
+const cang=()=>{clearTimeout(tsT);if(tsE)tsE.removeAttribute('aria-describedby');tsE=null;ts.hidden=true};
+const chui=(t,ms)=>{clearTimeout(tsT);tsT=setTimeout(()=>{const k=t.dataset.ti,d=WEN.chu[k]||WEN.wu[k.slice(2)];if(!d||!t.isConnected||dlg.open)return;if(tsE)tsE.removeAttribute('aria-describedby');tsE=t;t.setAttribute('aria-describedby','tishi');
+  ts.className=d.length>2?'':d[1][1].length>(EN?40:12)?'yiduan':'duan1';ts.replaceChildren(...d.slice(1).map(([a,b])=>el('p',{},a&&el('b',{text:a}),b)));ts.hidden=false;
+  const r=t.getBoundingClientRect(),w=ts.offsetWidth,h=ts.offsetHeight,W=document.documentElement.clientWidth,H=innerHeight,e=18,g=10,cx=Math.max(8,Math.min(W-w-8,r.left+r.width/2-w/2)),cy=Math.max(e,Math.min(H-e-h,r.top+r.height/2-h/2));
+  const o=[[cx,r.bottom+g,r.bottom+g+h<=H-e,'xia'],[cx,r.top-g-h,r.top-g-h>=e,'shang'],[r.left-g-w,cy,r.left-g-w>=8,''],[r.right+g,cy,r.right+g+w<=W-8,'']].find(x=>x[2])||[cx,H-e-h,1,''];ts.style.left=o[0]+'px';ts.style.top=o[1]+'px';ts.dataset.w=o[3];ts.style.setProperty('--c',r.left+r.width/2-o[0]+'px')},ms)};
+const qianti=e=>e.target.closest?.('[data-ti]');
+document.addEventListener('pointerover',e=>{const t=qianti(e);if(e.pointerType!=='touch'&&t&&t!==tsE)chui(t,tsE?0:130)});
+document.addEventListener('pointerout',e=>{const t=qianti(e);if(e.pointerType!=='touch'&&t&&!t.contains(e.relatedTarget)){clearTimeout(tsT);tsT=setTimeout(cang,90)}});
+document.addEventListener('focusin',e=>{const t=qianti(e);if(t&&t.matches(':focus-visible'))chui(t,0)});document.addEventListener('focusout',e=>{if(qianti(e)&&!shou)cang()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tsE)cang()});
+document.addEventListener('pointerdown',e=>{cang();clearTimeout(tsH);shou=e.pointerType==='touch';chang=0;const t=qianti(e);if(shou&&t)tsH=setTimeout(()=>{chang=1;chui(t,0)},420)});
+for(const k of['pointerup','pointercancel','scroll'])addEventListener(k,()=>clearTimeout(tsH),{passive:true});
+document.addEventListener('contextmenu',e=>{if(shou&&qianti(e))e.preventDefault()});
+document.addEventListener('click',e=>{if(chang&&qianti(e)){e.preventDefault();e.stopPropagation()}chang=0},true);                      // 按住是看介绍，松手不算点
+
+/* ───── 门前 ───── */
+let menS='',kai=0;
+const paintGate=()=>{const w=gate.clientWidth,h=gate.clientHeight,t=S.now(),c=$('#shanshui'),k=[w,h,t.h24>=18||t.h24<6,t.lu.d].join();if(!w)return;if(k!==menS){menS=k;c.style.width=w+'px';c.style.height=h+'px';HUA.men(c,w,h,{night:t.h24>=18||t.h24<6,yue:t.lu.d});if(!kai&&!calm)c.animate([{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0)'}],{duration:1600,easing:'cubic-bezier(.5,0,.2,1)'});kai=1}
+  $('#shike').replaceChildren(...WEN.shike(t).map(x=>el('span',{text:x})))};
+
+/* ───── 案前 ───── */
+const bare=s=>s.replace(/[\s，。、？！；：,.?!;:~…·“”‘’「」"'（）()]/g,'').toLowerCase(),zishu=q=>/[\u3400-\u9fff]/.test(q)?[...bare(q)].length:(q.match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu)||[]).length;   // 汉字数字，别的文字数词
+const RE={
+  wei:/自[杀殺]|[轻輕]生|自[尽盡]|[寻尋]死|想死|不想活|不想再活|活不下去|活[着著][没沒]意思|活[着著][没沒]意[义義]|活[够夠]了|死了算了|一死了之|了[结結]自己|[结結]束自己|[结結]束生命|了[断斷]自己|割腕|跳[楼樓]|跳河|跳[桥橋]|上吊|[烧燒]炭|自[残殘]|自[伤傷]|[伤傷]害自己|[遗遺][书書]|suicid|kill(ing)? myself|(wish|want|hope|please|just).{0,30}\bkill me\b|end(ing)? (my life|it all|myself)|\b(want|wanna|wish|going|gonna|like|rather)( (to|i was|i were|i|be))* ?(die|dead)\b|(don'?t|do not|didn'?t) want to (live|be alive|be here any ?more|exist|wake up)|no (reason|point) (to|in) (keep |go on |carry on )?liv|better off (dead|without me)|tak(e|ing) my (own )?life|can'?t go on( living| like this| any ?more)?[.!?]*$|tired of (living|life|being alive)|give up on life|self[- ]?harm|(hurt|cut|harm|hang|starv|burn|drown)(t?ing|ing|e)? myself|overdos/i,
+  hai:/[杀殺]了|弄死|打死|害死|毒死|下毒|投毒|整死|砍死|[报報][复復]|[绑綁]架|偷拍|跟[踪蹤]|\b(kill|murder|poison|kidnap|stalk|blackmail|drug|hurt|beat up|spy on|spying on|track)(ing)? (him|her|them|someone|somebody|th(is|at) (man|woman|guy|person)|(my|his|her|their|the|a) (ex|wife|husband|boss|brother|sister|father|mother|dad|mom|mum|son|daughter|kid|child|neighbou?r|roommate|girlfriend|boyfriend|co-?worker|colleague|friend|teacher|landlord|tenant|classmate)s?)\b|get (my )?(revenge|back at|even with)|\brevenge\b/i,
+  du:/彩票|六合彩|[双雙]色球|大[乐樂]透|[赌賭]|押注|下注|[开開][奖獎]|lotter|\b(lotto|jackpot|gambl\w*|bet|bets|betting|casino|roulette|poker|slot machine)\b/i,
+  yi:/病|癌|手[术術]|[肿腫]瘤|化[疗療]|[怀懷]孕|流[产產]|吃[药藥]|用[药藥]|住院|症[状狀]|[确確][诊診]|\b(sick|ill|illness|disease|cancer|surgery|operation|tumou?r|chemo\w*|pregnan\w*|miscarr\w*|medicine|medication|pills?|hospital|symptoms?|diagnos\w*)\b/i,
+  song:/官司|起[诉訴]|判刑|坐牢|仲裁|立案|[开開]庭|\b(lawsuits?|sue|suing|court|trial|prison|jail|sentence|arbitration|prosecut\w*|legal case)\b/i,
+  cai:/股票|基金|炒股|期[货貨]|炒[币幣]|[贷貸]款|借[钱錢]|借[贷貸]|投[资資]|理[财財]|\b(stocks?|shares?|funds?|crypto\w*|bitcoin|futures|loans?|borrow\w*|mortgage|invest\w*|trading)\b/i};
+const today=()=>{const t=S.now();return t.date.join('-')};
+const an=()=>{
+  if(!ting)return guiju();
+  const pick=k=>{ask.q=ta.value.trim();const q=ask.q,b=bare(q),e=q.replace(/’/g,"'");ask.note='';
+    if(RE.wei.test(e))return kan('care');if(RE.hai.test(q))return kan('hai');if(RE.du.test(q))return kan('du');
+    if(b.length>1){const old=mem.xia.find(r=>r.d===today()&&r.q&&bare(r.q)===b);if(old)return kan('old',old)}
+    ask.note=RE.yi.test(q)?'病的事，听大夫的。卦只陪你静一静。':RE.song.test(q)?'官司的事，去问懂律的人。卦只看你怎么安心。':RE.cai.test(q)?'钱财的账，要自己算清。卦不替人担本钱。':'';go(k)};     // 记的是中文，显示时再译
+  const kan=(k,r)=>{where={k:'kan',a:k};const P=(...x)=>x.map(t=>el('p',{text:T(t)})),box={care:()=>[zhi('da',...P('先不起卦了。你坐下，喝口热水，慢慢喘口气。','心里难受成这样，不该一个人扛着。请你现在就告诉身边一个信得过的人，让他来陪你。')),el('div',{class:'hao'},(YU.l==='jian'?[['p','全国统一心理援助热线'],['b','12356'],['p','人已经在险处，马上拨'],['b','120 或 110'],['p','不在国内的，请拨当地的急救电话',1]]:YU.l==='fan'?[['p','人在台灣，安心專線'],['b','1925'],['p','人在香港，情緒通'],['b','18111'],['p','人在中國大陸'],['b','12356'],['p','人已經在險處，馬上撥當地的急救電話：台灣 119，香港 999，中國大陸 120',1]]:WEN.hao).map(([g,t,x])=>el(g,{class:x&&'xiao',text:t}))),zhi('',...P('门一直开着。想说说话，再回来坐。'))],
+      hai:()=>[zhi('da',...P('这是害人的事，不占。','师父说，不义不占。心里有气，先去山下走一圈。'))],du:()=>[zhi('da',...P('博戏之事，师父一概不占。','手痒的时候，去劈柴。'))],
+      old:()=>[zhi('da',...P('这件事，今日已经问过了。','再三渎，渎则不告。卦还在箧里，拿出来再看看吧。')),el('div',{class:'an2'},qt('看那一卦',()=>open(r),'zhu'),qt('换一件事',()=>show()))]}[k]();
+    main.replaceChildren(juan(...box,k!=='old'&&el('div',{class:'an2'},qt('回案前',()=>{ask.q='';ta.value='';show()}))));scrollTo(0,0);enter()};
+  const ta=el('textarea',{id:'suowen',maxlength:EN?'160':'60','aria-label':T('所问之事，可以不写'),placeholder:T('所问何事'),on:{input:e=>{ask.q=e.target.value}}});ta.value=ask.q;
+  const ba=el('fieldset',{class:'ba'},el('legend',{text:T('问哪一桩')}),WEN.shi.map((t,i)=>el('label',{},el('input',{type:'radio',name:'shi',id:'shi-'+i,value:i,checked:ask.m===i,on:{click:e=>{if(ask.m===i){ask.m=-1;e.target.checked=false}else ask.m=i}}}),el('span',{text:t}))));
+  const WU=[['shi','蓍草','shi','最慢，也最郑重'],['qian','铜钱','qian','掷六回，寻常多用它'],['mei','梅枝','mei','照年月日时起数'],['shou','掐指','zhi','急事问个大概']];
+  const s=narrow()?92:Math.min(132,Math.max(104,innerHeight*.17));
+  return[tou('案前','坐。要问的事写在笺上，一事一问。不愿写，心里默念也行。','写好了，从案上取一样东西。',el('button',{class:'xz',type:'button',on:{click:()=>{ting=0;show()}}},el('span',{text:T('三条规矩')}))),
+    el('div',{class:'jian'},ta),ba,
+    el('div',{class:'wu'},WU.map(([k,t,h,d])=>el('button',{type:'button','data-ti':'w-'+h,on:{click:()=>pick(h)}},el('span',{class:'ming'},bt('b',t),el('span',{text:T(d)})),cv(s,s,c=>{HUA.bai(c,140,140,HUA.WU[k]);c.style.width=c.style.height=s+'px'}))))]};
+const guiju=()=>{where={k:'an'};const d=el('div',{class:'juan guiju'},tou('规矩','师父立了三条规矩，听完再坐。哪里不明白，按上头那张红签，我讲给你听。'),el('div',{class:'pai3'},WEN.gui.map(([a,b,c,e])=>el('div',{class:'pai'},el('h2',{text:a}),el('p',{text:b}),el('p',{class:'yin'},c,el('cite',{text:e}))))),
+    zhi('',el('p',{text:T('师父又添过一句：')}),el('p',{text:T('病要问医，讼要问律，卦不越俎。')})),el('div',{class:'an2'},qt('记下了',()=>{ting=1;go('an')},'zhu')));return d};
+
+/* ───── 起卦三法共用 ───── */
+const tai=(t,say,stage,...btn)=>{const words=el('p',{'aria-live':'polite',text:T(say)}),fig=el('div',{class:'cheng'}),v=[];
+  const draw=()=>{fig.replaceChildren(guaimg(v,narrow()?118:150,narrow()?142:180));fig.setAttribute('aria-label',F(WEN.yide(v.length)))};draw();
+  return{v,say:x=>xie(words,x),add:x=>{v.push(x);draw()},node:juan(zhi('tou ci',bt('h1',t),words),stage,el('div',{class:'zuo'},fig,el('div',{class:'an2'},...btn)))}};
+const done=(by,v,extra={})=>{const t=S.now(),r={id:Date.now().toString(36),t:Date.now(),d:today(),by,v,q:ask.q,m:ask.m,note:ask.note,k:`${t.ygz}年${t.lu.name} ${t.shi}`,ks:`${t.ygz}${t.lu.name}${t.shi}`,...extra};mem.xia.unshift(r);mem.xia=mem.xia.slice(0,80);save();ask={q:'',m:-1,note:''};return r};
+const open=r=>{cur=r;go(r.v?'g-'+r.v.join(''):'zhi-'+r.r.join(''))};
+let cur=null,mute=0;
+
+/* 蓍草 */
+const shi=()=>{const my=++live,cW=Math.min(660,main.clientWidth-(narrow()?EN?28:0:20)),W=narrow()?cW:Math.min(cW,EN?566:620),H=narrow()?230:300,L=H*.62,gap=Math.min(9.4,(W-56)/50),d=Math.min(2,devicePixelRatio||1);
+  const c=el('canvas',{role:'img','aria-label':T('四十九根蓍草，点一处分开'),class:'cao'});c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';const x=c.getContext('2d');x.scale(d,d);
+  const sp=[...Array(7)].map((_,i)=>{const s=document.createElement('canvas');HUA.bai(s,14,L+12,p=>{const q=[];for(let j=0;j<=9;j++)q.push([7+p.R(-1,1),4+L*j/9]);p.brush(q,{w:4.6,a:.95,c:[78,52,26],f:t=>.7+.3*t,j:.3});p.brush(q.map(z=>[z[0]-.9,z[1]]),{w:1.2,a:.5,c:[176,140,86],f:()=>1});for(const j of[2,5,7])p.dot(...q[j],2.4,.8,[52,32,14])},i+2);return s});
+  const st=[...Array(50)].map((_,i)=>({x:W/2,y:H*.6,r:0,X:W/2,Y:H*.6,R:0,s:i%7,z:(i*37%11-5)*.004}));let ls=st.slice(1),pile=[],busy=0,fast=0,raf=0;Object.assign(st[0],{X:W-11,Y:H*.6,x:W-11});
+  const lay=()=>{const x0=W/2-6-(ls.length-1)*gap/2;ls.forEach((s,i)=>{s.X=x0+i*gap;s.Y=H*.6+(i*53%7-3)*.7;s.R=s.z})};
+  const paint=()=>{raf=0;let mv=0;x.clearRect(0,0,W,H);const k=calm?1:fast?.42:.17;for(const s of st){for(const[a,b]of[['x','X'],['y','Y'],['r','R']]){const e=s[b]-s[a];if(Math.abs(e)>(a==='r'?.004:.2)){s[a]+=e*k;mv=1}else s[a]=s[b]}x.save();x.translate(s.x,s.y);x.rotate(s.r);x.drawImage(sp[s.s],-7,-L/2-6,14,L+12);x.restore()}if(mv&&my===live)raf=requestAnimationFrame(paint)},kick=()=>{raf||(raf=requestAnimationFrame(paint))};
+  const heng=(s,i)=>{s.X=W*.5+(i%2?3:-3);s.Y=11+i*3.4;s.R=Math.PI/2+s.z};
+  let n=49,bn=0;const Z=tai('蓍草','五十根蓍草，先取一根放在一边，它整场不动。余下四十九根，心里想着你的事，往当中随手一分。',el('div',{class:'taimian'},c),qt('随手一分',()=>fen(1+Math.floor((.28+.44*S.rnd())*(ls.length-2))),'zhu'),qt('童子代分',()=>{fast=1;auto()}));
+  const fen=async k=>{if(busy||my!==live||Z.v.length>5)return;busy=1;const e=S.bian(ls.length,k),lf=ls.slice(0,e.L),rt=ls.slice(e.L),g=rt.shift();
+    lf.forEach(s=>s.X-=9);rt.forEach(s=>s.X+=9);kick();await wait(fast?70:420);if(my!==live)return;heng(g,pile.length);pile.push(g);kick();await wait(fast?60:380);if(my!==live)return;
+    lf.forEach((s,i)=>s.X+=-3*(Math.ceil(lf.length/4)-1-Math.floor(i/4)));rt.forEach((s,i)=>s.X+=3*Math.floor((i+4-e.b)/4));kick();await wait(fast?70:620);if(my!==live)return;
+    [...lf.slice(lf.length-e.a),...rt.slice(0,e.b)].forEach(s=>{heng(s,pile.length);pile.push(s)});ls=[...lf.slice(0,lf.length-e.a),...rt.slice(e.b)];kick();
+    if(!fast||bn===2)Z.say(WEN.bian(e,bn<2));
+    await wait(fast?60:520);if(my!==live)return;lay();kick();bn++;
+    if(bn===3){const v=e.yu/4;Z.add(v);bn=0;const l=Z.v.length;Z.say(WEN.sanbian(e.yu,v,l));await wait(fast?160:900);if(my!==live)return;pile=[];ls=st.slice(1);lay();kick();if(l===6){await wait(fast?500:900);if(my===live)open(done('shi',Z.v))}}
+    busy=0};
+  const auto=async()=>{while(my===live&&Z.v.length<6){if(busy){await wait(40);continue}await fen(1+Math.floor((.2+.6*S.rnd())*(ls.length-2)))}};
+  c.addEventListener('pointerdown',e=>{if(busy)return;const b=c.getBoundingClientRect(),px=(e.clientX-b.left)*W/b.width;fen(ls.filter(s=>s.x<px).length)});lay();for(const s of ls)s.x=s.X;kick();return Z.node};
+
+/* 铜钱 */
+const coin=()=>{const f=z=>`<svg viewBox="-50 -50 100 100" aria-hidden="true"><defs><radialGradient id="tq" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#b08d50"/><stop offset=".55" stop-color="#80602f"/><stop offset="1" stop-color="#4c3718"/></radialGradient></defs><path fill-rule="evenodd" d="M0-48A48 48 0 1 1 0 48 48 48 0 0 1 0-48ZM-11-11V11H11V-11Z" fill="url(#tq)" stroke="#2a1c0b" stroke-width="2"/><circle r="40" fill="none" stroke="#2f200e" stroke-width="2.2"/><circle r="42" fill="none" stroke="#c9a868" stroke-width=".9" opacity=".7"/><path d="M-14-14H14V14H-14Z" fill="none" stroke="#2f200e" stroke-width="2.4"/>${z?'<g style="font-family:var(--mo)" font-size="20" text-anchor="middle" fill="#1f1408"><text y="-19">太</text><text y="34">平</text><text x="27" y="7">通</text><text x="-27" y="7">'+F('宝')+'</text></g>':'<path d="M-6-31A8 8 0 0 0 6-31" fill="none" stroke="#2f200e" stroke-width="2.6"/><circle cy="29" r="2.6" fill="#2f200e"/><path d="M-37 12Q-28 22-20 20M22-24Q30-18 36-8" stroke="#6f8a6a" stroke-width="3" fill="none" opacity=".55"/>'}</svg>`;
+  const c=el('div',{class:'coin','data-f':'zi'}),a=el('div',{class:'zheng'}),b=el('div',{class:'bei'});a.innerHTML=f(1);b.innerHTML=f(0);c.append(a,b);return c};
+const qian=()=>{const my=++live,cs=[coin(),coin(),coin()],box=el('div',{class:'taimian qiantai',role:'img','aria-label':T('三枚铜钱')},cs);let busy=0;const pos=cs.map((_,i)=>[(i-1)*(narrow()?92:122),i%2?-14:12]);cs.forEach((c,i)=>{c.style.transform=`translate(${pos[i][0]}px,${pos[i][1]}px) rotateZ(${[-14,8,22][i]}deg)`});
+  const zhe=async()=>{if(busy||my!==live||Z.v.length>5)return;busy=1;box.classList.remove('yao');const r=S.qian();await Promise.all(cs.map(async(c,i)=>{const t=4+Math.floor(S.rnd()*3),e=(r.c[i]===2?0:180)+t*360,z=(S.rnd()-.5)*120,x=pos[i][0]+(S.rnd()-.5)*44,y=pos[i][1]+(S.rnd()-.5)*70,end=`translate(${x}px,${y}px) rotateX(${e%360}deg) rotateZ(${z}deg)`;
+      if(!calm){c.removeAttribute('data-f');const a=c.animate([{transform:c.style.transform},{transform:`translate(${x*.35}px,-${150+S.rnd()*50}px) rotateX(${e*.5}deg) rotateZ(${z*.4}deg)`,offset:.44,easing:'cubic-bezier(.5,0,.9,.6)'},{transform:`translate(${x}px,${y}px) rotateX(${e}deg) rotateZ(${z}deg)`}],{duration:820+i*110,easing:'cubic-bezier(.2,.7,.5,1)'});await a.finished.catch(()=>{})}c.style.transform=end;c.dataset.f=r.c[i]===2?'zi':'bei'}));if(my!==live)return;
+    const bei=r.c.filter(q=>q===3).length;Z.add(r.v);const l=Z.v.length;Z.say(WEN.zhi1(bei,r.v,l));await wait(l<6?120:1300);if(my!==live)return;if(l===6)return open(done('qian',Z.v));busy=0};
+  const b=qt('掷',e=>{if(e.detail===0)zhe()},'zhu',{'aria-label':T('按住摇一摇，松手便掷')});b.addEventListener('pointerdown',()=>{if(!busy)box.classList.add('yao')});b.addEventListener('pointerup',zhe);for(const k of['pointerleave','pointercancel'])b.addEventListener(k,()=>box.classList.remove('yao'));
+  const Z=tai('铜钱','三枚铜钱合在掌心，心里想着你的事。按住“掷”字摇一摇，松手，撒在案上。一共六回，自下往上记。',box,b);box.addEventListener('click',zhe);return Z.node};
+
+/* 梅枝 */
+const mei=()=>{const my=++live,t=S.now(),hn=t.hz+1,out=el('div',{class:'suan'}),acts=el('div',{class:'an2'}),n=zishu(ask.q);
+  const cal=(u,l,z,ml)=>{const v=S.mei(u,l,z),b=S.ben(v),i=v.findIndex(x=>x===6||x===9);out.replaceChildren(zhi('',...WEN.meil(ml).map(x=>el('p',{text:x})),el('p',{text:WEN.meic(b,i)})),el('div',{class:'zuo'},guaimg(v,130,156),qt('成卦',()=>open(done('mei',v,{n:HAN.meil(ml).join(''),ml})),'zhu')))};
+  const shike=()=>{const m=S.meishi(t);cal(m.u,m.l,m.z,{k:'ke',yz:t.y%12,m:t.lu.m,d:t.lu.d,run:t.lu.run,hz:t.hz})};
+  const shu=()=>{const f=k=>el('label',{},el('span',{text:T(k?'第二个数':'头一个数')}),el('input',{id:'shu'+k,type:'text',inputmode:'numeric',maxlength:'4',autocomplete:'off'})),a=f(0),b=f(1),tip=el('p',{class:'tip','aria-live':'polite'});out.replaceChildren(el('form',{class:'shu',on:{submit:e=>{e.preventDefault();const x=+a.lastChild.value,y=+b.lastChild.value;if(!(x>0&&y>0&&Number.isInteger(x)&&Number.isInteger(y))){xie(tip,T('两个都要写成整数，一以上。'));return}cal(x,y,x+y+hn,{k:'shu',x,y,hz:t.hz})}}},a,b,el('button',{class:'qt',type:'submit'},el('span',{text:T('算')})),tip));a.lastChild.focus({preventScroll:true})};
+  const zi=()=>{const u=n>>1;cal(u,n-u,n+hn,{k:'zi',n,w:/[\u3400-\u9fff]/.test(ask.q)?0:1,hz:t.hz})};
+  acts.append(qt('照此刻起',shike),qt('报两个数',shu));if(n>1)acts.append(qt('照字数起',zi));
+  return juan(tou('梅枝','邵先生看见两只雀儿争枝，坠了地，便起了一卦。万物有数，数里有象。','从哪里取数？你挑一样。'),el('div',{class:'taimian hua'},cv(narrow()?200:280,narrow()?200:280,c=>{HUA.bai(c,140,140,HUA.WU.mei);c.style.width=c.style.height=(narrow()?200:280)+'px'})),acts,out)};
+
+/* 掐指 */
+const zhiv=(r)=>{const my=++live,t=S.now(),k=narrow()?.86:Math.min(1,Math.max(.8,innerHeight/760)),w=300*k,h=420*k;
+  const base=cv(w,h,c=>HUA.bai(c,w,h,p=>{p.shou(0,0,k);p.c.fillStyle='rgba(29,24,19,.94)';HUA.JIE.forEach((q,i)=>HUA.shu(p.c,S.LR[i],q[0]*k,(q[1]+9)*k,15.5,'WenKai',.98))}));const dot=el('i',{class:'dian'}),liu=EN&&el('ol',{class:'liu'},S.LR.map((x,i)=>el('li',{},mo(x),el('span',{text:WEN.LR[i]})))),put=i=>{dot.style.left=HUA.JIE[i][0]*k+'px';dot.style.top=HUA.JIE[i][1]*k+'px';if(liu)[...liu.children].forEach((x,j)=>x.classList.toggle('zai',i===j))};
+  const words=el('p',{'aria-live':'polite'}),out=el('div',{class:'juan nei'}),box=el('div',{class:'taimian shouzhi',role:'img','aria-label':T('左手，六处指节')},base,dot);put(0);
+  const res=(x,rec)=>{const L=WEN.lr[x[2]];out.replaceChildren(zhi('duan',EN?el('h2',{},mo(S.LR[x[2]]),el('span',{text:WEN.LR[x[2]]})):el('h2',{text:S.LR[x[2]]})),zhi('zhu',el('p',{text:L[1]})),zhi('',rec.q&&el('p',{class:'wen'},WEN.suowen,raw(rec.q)),rec.m>=0&&el('p',{class:'shi1',text:WEN.lrshi(rec.m,L[2][rec.m])}),el('p',{text:WEN.jue(L[0])}),rec.note&&el('p',{text:T(rec.note)})),el('div',{class:'an2'},qt('再问一事','#an')))};
+  const run=async()=>{const x=S.liuren(t.lu.m,t.lu.d,t.hz),ju=WEN.liuren(t,x),stage=[[t.lu.m-1,ju[0]],[t.lu.d-1,ju[1]],[t.hz,ju[2]]];let i=0,ms=100;
+    for(const[n,say]of stage){xie(words,say);for(let q=0;q<n;q++){i=(i+1)%6;put(i);await wait(ms);if(my!==live)return}await wait(700);if(my!==live)return}const rec=done('zhi',null,{r:x});cur=rec;mute=1;location.hash='zhi-'+x.join('');res(x,rec)};
+  const node=juan(zhi('tou ci',bt('h1','掐指'),words),box,liu,out);if(r){put(r[2]);const same=q=>q&&q.r&&q.r.join('')===r.join(''),rec=same(cur)?cur:mem.xia.find(same)||{m:-1};xie(words,rec.k?WEN.kewen(rec):T('这是一课旧的。'));res(r,rec)}else{xie(words,T('伸左手，拇指点着指节走。大安、留连、速喜、赤口、小吉、空亡，六处来回。'));wait(1100).then(()=>{if(my===live)run()})}return node};
+
+/* ───── 挂轴 ───── */
+const zhou=(n,kuan)=>{const Z=HUA.Z,H=narrow()?Math.min(innerWidth*.80/Z.w*Z.h,600):Math.max(EN?350:400,Math.min(innerHeight-(EN?262:172),EN?innerWidth*.34/Z.w*Z.h:880,880)),W=H*Z.w/Z.h,c=el('canvas',{role:'img','aria-label':WEN.zhou(n)});c.style.width=W+'px';c.style.height=H+'px';const rod=el('i',{class:'zhouyi'}),f=el('figure',{class:'zhou'},el('i',{class:'sheng'}),c,rod,EN&&WEN.zhoux(n,el));f.style.width=W+'px';f.style.height=H+'px';f.style.setProperty('--h2',H+'px');rod.style.height=Z.rod*H/Z.h+'px';
+  const paint=()=>HUA.zhou(c,n,{xiang:xiang(n),kuan,dpr:Math.min(1.7,Math.max(1,W*(Math.min(2,devicePixelRatio||1))/Z.w)),rod:0});paint();if(!document.fonts.check('40px '+HUA.zi('MaShan').split(',')[0],F(S.MING[n-1])))ziti().then(paint);if(!calm)f.classList.add('zhan');return f};
+const wenj=(n,i)=>i<0?[EN&&el('p',{class:'yuan',lang:'zh-Hans',text:yuan(n).c}),el('p',{class:'jing',text:jing(n).c}),EN&&el('p',{class:'yuan',lang:'zh-Hans',text:'象曰：'+yuan(n).d}),el('p',{class:'jing',text:EN?WEN.xiangy(n):'象曰：'+jing(n).d})]:[EN&&el('p',{class:'yuan',lang:'zh-Hans',text:yuan(n).j[i]}),el('p',{class:'jing',text:jing(n).j[i]}),el('p',{text:jing(n).y[i]})];     // 英文版：原文在上，译文在下
+const tiao=(n,i)=>[el('h2',{text:WEN.yaot(n,S.KW[n-1],i)}),...wenj(n,i)];
+const liuyao=(n,v)=>el('div',{class:'juan nei liuyao'},[0,1,2,3,4,5,...(n<3?[6]:[])].map(i=>{const a=WEN.yao(S.KW[n-1],i),d=v&&i<6&&(v[i]===6||v[i]===9);return zhi('yao'+(d?' dong':''),el('h3',{text:d?WEN.dong(a):a}),...wenj(n,i))}));
+let YL={};const yilin=async(a,b)=>{const g=YU.l==='fan';try{YL[g]=YL[g]||fetch(YU.l==='fan'?'yilinf.json':'yilin.json').then(r=>r.json());const s=(await YL[g])[a-1].s[b-1];return s||''}catch(e){delete YL[g];return''}};
+const ZHONG='死|伤|断|败|祸|亡|孤|寡|弃|饥|殃|割|灭|哭|痛|忧|危|凶|寒|愁|患|悲|哀|失|灾';
+const guav=(v,rec)=>{++live;where={k:'g',v,rec};const b=S.ben(v),n=S.NUM[b],z=S.zhi(v),zn=S.NUM[z],e=S.du(v),dong=e.n>0,bv=z=>[0,1,2,3,4,5].map(i=>z>>i&1?7:8);
+  const six=el('div',{class:'an2'}),lin=el('div',{class:'lin'}),pic=el('div',{class:'ta'});let liu=null;
+  yilin(n,zn).then(s=>{if(s)lin.append(zhi('',el('h2',{text:WEN.lin(n,zn)}),el('p',{class:EN?'yuan shi':'jing',lang:EN&&'zh-Hans'},raw(s)),el('p',{class:'xiao',text:T(new RegExp(ZHONG).test(s)?'汉人焦延寿所作。古人下笔重，取它的象就好，不必认作自己的事。':'汉人焦延寿所作，四千零九十六首里的一首。')})))});
+  const tu=()=>{const c=document.createElement('canvas');HUA.zhou(c,n,{xiang:xiang(n),kuan:rec.ks||'',dpr:1.5});const i=el('img',{alt:T('拓下来的立轴'),src:c.toDataURL('image/png')});pic.replaceChildren(el('p',{text:T('拓好了。长按这幅画，或点右键，便可存下。')}),i,qt('收起',()=>pic.replaceChildren()));pic.scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})};
+  const x=rec.by==='mei'?S.tiyong(v):null;
+  six.append(qt('讲解这一卦',openJ),qt('展开六爻',ev=>{const w=ev.currentTarget.firstChild;if(liu){liu.remove();liu=null;xie(w,T('展开六爻'));return}liu=liuyao(n,v);six.after(liu);xie(w,T('收起六爻'))}),qt('拓一份',tu),qt('再问一事','#an'));
+  return[zhou(n,rec.ks||''),el('div',{class:'juan ci2'},
+    zhi('duan',(rec.m>=0||rec.q)&&el('p',{class:'wen'},WEN.wenti(rec)),da(rec.m>=0?jing(n).s[rec.m]:jing(n).x)),
+    zhi('zhu xie',el('h2',{text:T('师父批')}),el('p',{text:jing(n).p})),
+    zhi('',...tiao(S.NUM[e.zhu[0]],e.zhu[1]),el('p',{class:'xiao',text:WEN.du[e.n===6&&e.zhu[1]===6?7:e.n]})),
+    e.bei&&zhi('',...tiao(S.NUM[e.bei[0]],e.bei[1])),
+    dong&&el('div',{class:'zhi2'},el('div',{class:'dui'},el('figure',{},guaimg(v,84,102),el('figcaption',{text:WEN.figc(b)})),el('figure',{},guaimg(bv(z),84,102,{mark:0}),el('figcaption',{text:WEN.zhiq(z)}))),zhi('',el('h2',{text:WEN.bianzuo(zn)}),el('p',{text:WEN.houtou+jing(zn).x+(EN?'.':'')}))),
+    x&&zhi('',el('h2',{text:T('体用')}),el('p',{text:WEN.tiyong(x)}),el('p',{class:'xiao',text:WEN.hugua(S.NUM[S.hu(b)])+jing(S.NUM[S.hu(b)]).x+(EN?'.':'')})),
+    lin,zhi('tong',rec.note&&el('p',{text:T(rec.note)}),el('p',{text:WEN.mo[(n+zn)%WEN.mo.length]}),rec.k&&el('p',{class:'xiao',text:WEN.laili(rec)})),six,pic)]};
+
+/* ───── 易册 ───── */
+const ce=k=>{++live;where={k:'ce',n:k>=1&&k<=64?k:0};if(k>=1&&k<=64){const n=k,b=S.KW[n-1];return[zhou(n,''),el('div',{class:'juan ci2'},zhi('duan',el('p',{class:'wen',text:WEN.di(n,b)}),da(jing(n).x)),zhi('zhu xie',el('h2',{text:T('师父批')}),el('p',{text:jing(n).p})),zhi('',...tiao(n,-1)),
+      el('dl',{class:'ba8'},WEN.shi.map((t,i)=>el('div',{},el('dt',{text:t}),el('dd',{text:jing(n).s[i]})))),liuyao(n),el('div',{class:'an2'},qt('前一卦','#ce-'+(n>1?n-1:64)),qt('后一卦','#ce-'+(n<64?n+1:1)),qt('回册首','#ce')))]}
+  const grid=(a,z)=>el('div',{class:'ge64'},Array.from({length:z-a+1},(_,i)=>{const n=a+i;return el('a',{href:'#ce-'+n,'aria-label':WEN.quan(S.KW[n-1])},guaxiao(S.KW[n-1]),EN&&mo(S.MING[n-1]),el('span',{text:EN?J[n-1].e:S.MING[n-1]}))}));
+  return[el('div',{class:'cemu'},tou('易册','六十四卦，一卦一幅画，一段批。画都照《大象》取景，雷在地中，就画雷在地中。','平日无事，翻翻就好。居则观其象而玩其辞，不必等有事。'),el('div',{class:'jie2'},el('div',{class:'er'},bt('h2','上经',{class:'shuh'}),grid(1,30)),el('div',{class:'er'},bt('h2','下经',{class:'shuh'}),grid(31,64))))]};
+const guaxiao=b=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 30 32');s.setAttribute('aria-hidden','true');s.innerHTML=[0,1,2,3,4,5].map(i=>b>>i&1?`<path d="M2 ${29-i*5.3}h26"/>`:`<path d="M2 ${29-i*5.3}h10.6M17.4 ${29-i*5.3}h10.6"/>`).join('');return s};
+
+/* ───── 卦箧 ───── */
+const xia=()=>{++live;const L=mem.xia;let sure=0;return[tou('卦箧',L.length?'从前问过的，都收在这里，只有你这一处看得见。':'箧里还是空的。问过一卦，自会收进来。'),L.length?el('div',{class:'qianzi'},L.map(r=>el('button',{type:'button',on:{click:()=>open(r)}},el('span',{class:'shu1'},el('b',{},r.v?guaxiao(S.ben(r.v)):null,WEN.qianm(r)),el('span',{},r.q?raw(r.q):r.m>=0?WEN.wenshi(r.m):T('默念未写')),el('small',{text:WEN.qiank(r)}))))):null,
+  el('div',{class:'an2'},qt('去案前','#an'),L.length>0&&qt('一把火烧了',e=>{if(!sure){sure=1;xie(e.currentTarget.firstChild,T('当真要烧'));return}mem.xia=[];save();show()}))]};
+
+/* ───── 历书 ───── */
+let liD=null;
+const li=()=>{++live;const t=S.now(),T0=liD||t.date;where={k:'li',T:T0};const r=S.ri(...T0),j=S.jdn(...T0),mv=k=>()=>{const d=S.unj(j+k);if(S.inR(d[0])&&S.lunar(...d)){liD=d;show(1)}},mm=k=>()=>{let[y,m,d]=T0;m+=k;if(m<1){m=12;y--}if(m>12){m=1;y++}d=Math.min(d,new Date(Date.UTC(y,m,0)).getUTCDate());if(S.lunar(y,m,d)&&S.inR(y)){liD=[y,m,d];show(1)}};
+  const isT=T0.join()===t.date.join(),o=WEN.yeli(r,t,T0),ps=(a,c)=>a.map(x=>x&&el('p',{class:c,text:x}));
+  const ye=el('div',{class:'liye'},el('div',{class:'lan'},
+    zhi('gan',...ps(o.gan)),
+    EN?zhi('ri',mo(o.yue0+o.ri0),el('b',{text:o.ri}),el('small',{},...ps(o.gong))):zhi('ri',el('span',{text:o.yue}),el('b',{text:o.ri}),el('small',{},...ps(o.gong))),
+    zhi('',...ps([o.jie,o.hou]),...ps([o.qu],'xiao')),
+    zhi('yi',bt('b','宜'),el('p',{text:o.yi})),zhi('yi ji',bt('b','忌'),el('p',{text:o.ji}))),
+   el('div',{class:'lan xialan'},...o.xia.map(a=>zhi('',...ps(a))),o.note&&zhi('xiao',el('p',{text:o.note}))));
+  const shi=el('ol',{class:'shichen'},r.shi.map((x,i)=>{const[a,b]=WEN.chen(i);return el('li',{class:(x.h?'huang':'')+(isT&&t.h24<23&&i===t.hz?' ci1':'')},EN?mo(S.ZHI[i]):el('b',{text:a}),el('span',{text:b}),el('span',{text:WEN.shen(x.sn)}),el('i',{text:T(x.h?'吉':'平')}))}));
+  return[el('div',{class:'litou'},tou('历书',!isT?'翻到别的日子了。':t.h24>=23?'今日的一叶。夜里交了子时，照旧说已算明日。':'这是今日的一叶。'),el('div',{class:'an2'},qt('前一日',mv(-1)),qt('后一日',mv(1)),qt('前一月',mm(-1)),qt('后一月',mm(1)),!isT&&qt('回今日',()=>{liD=null;show(1)}))),ye,
+    el('div',{class:'duan2'},bt('h2','十二时辰',{class:'shuh'}),shi),zeri(),zhi('xiao',el('p',{text:T('宜忌照建除十二直粗分，通书各家所载不尽相同。择日只取黄道，报过生年的，避开冲本命的日子。大事还要看人看事，不单看日子。')}))]};
+const zeri=()=>{const out=el('ol',{class:'zelist','aria-live':'polite'}),f=w=>{const t=S.now().date,j=S.jdn(...t),o=[];for(let i=1;i<150&&o.length<8;i++){const d=S.unj(j+i),r=S.ri(...d);if(CI.jc[r.jc][0].split(' ').includes(w)&&r.huang&&!(mem.sheng&&r.chong===S.mod(mem.sheng-4,12)))o.push([d,r])}
+    out.replaceChildren(...o.map(([d,r])=>el('li',{},el('button',{type:'button',on:{click:()=>{liD=d;show();scrollTo(0,0)}}},el('span',{class:'shu1'},...(([a,b,c])=>[el('b',{text:a}),el('span',{text:b}),el('small',{text:c})])(WEN.ri1(d,r)))))))};
+  return el('div',{class:'duan2 ze'},bt('h2','择日',{class:'shuh'}),el('fieldset',{class:'ba'},el('legend',{text:T('要办哪一件')}),CI.ze.map((t,i)=>el('label',{},el('input',{type:'radio',name:'ze',id:'ze-'+i,value:t,on:{change:()=>f(t)}}),el('span',{text:WEN.ze[i]})))),out)};
+
+/* ───── 罗盘 ───── */
+const pan=()=>{++live;const t=S.now(),yy=t.yy;let y=mem.sheng||1990,nan=mem.nan??true,deg=mem.xiang??180;where={k:'pan',get:()=>({y,nan,deg})};
+  const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','-300 -300 600 600');svg.setAttribute('role','slider');svg.setAttribute('tabindex','0');svg.setAttribute('aria-label',F(T('罗盘，左右键转动')));svg.setAttribute('aria-valuemin','0');svg.setAttribute('aria-valuemax','359');
+  const P=(r,a)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)],tx=(s,r,a,f,c='')=>{const[x,q]=P(r,a);return`<text transform="translate(${x.toFixed(1)} ${q.toFixed(1)}) rotate(${a})" font-size="${f}" dy="${f*.36}" class="${c}">${s}</text>`};
+  const draw=()=>{const m=S.ming(y,nan),yo=S.younian(m.g);let h='<rect x="-296" y="-296" width="592" height="592" class="zuo1"/><g id="zhuan">';for(const r of[282,226,172,112,58])h+=`<circle r="${r}" class="q"/>`;
+    for(let i=0;i<24;i++){const a=i*15,[u,v]=P(282,a-7.5),[p,k]=P(226,a-7.5);h+=`<path class="x" d="M${u} ${v}L${p} ${k}"/>`+tx(S.SHAN[i],253,a-15,30,i%3===1?'zs':'')}
+    S.SG.forEach((g,i)=>{const a=i*45,j=CI.you[yo[g]][1].includes('吉');const[u,v]=P(282,a-22.5),[p,k]=P(112,a-22.5);const[n1,z1]=WEN.pan.star(yo[g]),[n2,z2]=WEN.pan.fang(g);h+=`<path class="x2" d="M${u} ${v}L${p} ${k}"/>`+tx(n1,199,a,z1,'xing'+(j?' ji':''))+tx(n2,142,a,z2,'fw');const b=S.BA[g];for(let l=0;l<3;l++){const r=70+l*11;const w=15;h+=`<g transform="rotate(${a})">${b>>l&1?`<path class="g" d="M${-w} ${-r}h${2*w}"/>`:`<path class="g" d="M${-w} ${-r}h${w*.78}M${w*.22} ${-r}h${w*.78}"/>`}</g>`}});
+    for(let i=0;i<72;i++){const[u,v]=P(282,i*5),[p,k]=P(i%3?288:292,i*5);h+=`<path class="x" d="M${u} ${v}L${p} ${k}"/>`}
+    h+='<circle r="50" class="chi"/><circle cx="-7" cy="-40" r="3" class="dian2"/><circle cx="7" cy="-40" r="3" class="dian2"/><path d="M0-40L4.500 0H-4.500Z" class="zhen2"/><path d="M0 45L6 0H-6Z" class="zhen"/><circle r="4.500" class="dd"/></g><path class="xian" d="M0-300V300M-300 0H300"/>';svg.innerHTML=F(h);turn();res(m,yo)};
+  const turn=()=>{const g=$('#zhuan',svg);if(g)g.setAttribute('transform',`rotate(${-deg})`);const x=S.shan(deg),z=S.shan(deg+180);svg.setAttribute('aria-valuenow',Math.round(deg)%360);svg.setAttribute('aria-valuetext',F(WEN.zuoxiang(z,x)));xie(xiangt,WEN.zuoxiang(z,x));const m=S.ming(y,nan);xie(zhait,WEN.zhai1(z,'坎离震巽'.includes(z.g),m,S.younian(m.g)[x.g]))};
+  const xiangt=el('b',{}),zhait=el('p',{'aria-live':'polite'}),mt=el('div',{class:'juan nei'});
+  const res=(m,yo)=>{const by=Object.fromEntries(Object.entries(yo).map(([g,s])=>[s,g]));mt.replaceChildren(zhi('duan',el('p',{class:'wen',text:WEN.sheng(y)}),EN?el('h2',{},mo(m.g+'命'),el('span',{text:WEN.ge(m.g)})):el('h2',{text:WEN.ge(m.g)})),...['生气','延年','天医','伏位','绝命','五鬼','六煞','祸害'].map((s,i)=>zhi('fang'+(i<4?' ji':''),el('h3',{text:WEN.fangt(by[s],s)}),el('p',{text:WEN.you[s][2]}))))};
+  let dr=null;const ang=e=>{const b=svg.getBoundingClientRect();return Math.atan2(e.clientX-b.left-b.width/2,-(e.clientY-b.top-b.height/2))*180/Math.PI};
+  svg.addEventListener('pointerdown',e=>{dr=[ang(e),deg];try{svg.setPointerCapture(e.pointerId)}catch(x){}});svg.addEventListener('pointermove',e=>{if(!dr)return;deg=S.mod(dr[1]-(ang(e)-dr[0]),360);turn()});for(const k of['pointerup','pointercancel'])svg.addEventListener(k,()=>{dr=null;mem.xiang=deg;save()});
+  svg.addEventListener('keydown',e=>{const k={ArrowLeft:-3,ArrowRight:3}[e.key];if(k){e.preventDefault();deg=S.mod(deg+k,360);mem.xiang=deg;save();turn()}});
+  const sel=el('select',{id:'sheng','aria-label':T('生年'),on:{change:e=>{y=+e.target.value;mem.sheng=y;save();draw()}}},Array.from({length:yy-1919},(_,i)=>{const k=yy-i;return el('option',{value:k,selected:k===y,text:WEN.nian1(k)})}));
+  const xb=el('fieldset',{class:'ba er2'},el('legend',{text:T('男女')}),[['男',true],['女',false]].map(([t,v],i)=>el('label',{},el('input',{type:'radio',name:'nn',id:'nn-'+i,checked:nan===v,on:{change:()=>{nan=v;mem.nan=v;save();draw()}}}),el('span',{text:T(t)}))));
+  const fx=S.feixing(yy),wu=Object.keys(fx).find(k=>fx[k]===5),ts=['坎','艮','艮','震','巽','巽','离','坤','坤','兑','乾','乾'][S.mod(yy-4,12)],G9=['巽','离','坤','震','中','兑','艮','坎','乾'];
+  const nine=el('div',{class:'jiu'},G9.map(g=>el('div',{class:fx[g]===5?'wu5':fx[g]===9||fx[g]===1||fx[g]===8||fx[g]===6||fx[g]===4?'ji':''},el('b',{text:WEN.xingm(fx[g])}),el('small',{text:WEN.gong(g)}),el('p',{text:WEN.xing[fx[g]][1]}))));
+  draw();return[tou('罗盘','站在家里，脸朝大门外。转动盘面，把门所朝的方位转到正上头。','盘上方位，每人不同，先报生年。立春以前生的，算上一年。'),
+    el('div',{class:'panmian'},svg,el('p',{class:'zx'},xiangt)),el('div',{class:'bao'},el('label',{class:'xl'},el('span',{text:T('生年')}),sel),xb,zhi('zh',zhait)),mt,
+    el('div',{class:'duan2'},EN?el('h2',{class:'shuh'},mo('流年'),el('span',{text:WEN.liunian(yy)})):el('h2',{class:'shuh',text:WEN.liunian(yy)}),el('div',{class:'liunian'},nine,zhi('',el('p',{text:WEN.liushuo(fx['中'],wu,ts)}),el('p',{class:'xiao',text:WEN.yun(yy)})))),
+    el('div',{class:'duan2'},bt('h2','看宅',{class:'shuh'}),el('div',{class:'juan nei'},WEN.zhai.map(([a,b],i)=>zhi('zhai',EN?el('h3',{},mo(CI.zhai[i][0]),el('span',{text:a})):el('h3',{text:a}),el('p',{text:b}))),zhi('zhu',el('p',{text:T('罗盘再准，准不过一家人的脸色。先积德，后看地。')})))),
+    zhi('xiao',el('p',{text:T('《葬书》：气乘风则散，界水则止。古人聚之使不散，行之使有止，故谓之风水。')}),el('p',{text:T('《宅经》：宅以形势为身体，以泉水为血脉，以土地为皮肉，以草木为毛发，以舍屋为衣服，以门户为冠带。')}))]};
+
+/* ───── 下山 ───── */
+const shan=()=>{++live;const w=innerWidth,h=innerHeight,c=cv(w,h,c=>HUA.xia(c,w,h));return el('div',{class:'xiashan'},c,el('div',{class:'xsz'},zhi('duan',bt('h1','善为易者不占'),el('p',{class:'wen',text:T('荀子　大略')})),zhi('zhu',el('p',{text:T('卦看得多了，心里自会有卦。到那一天，就不必再上山来。')})),zhi('',el('p',{text:T('师父留的话，就这一句。你慢走，山路滑。')})),
+  zhi('ju xiao',el('p',{text:T('此处所据：《周易》经传，朱子《易学启蒙》定读法，《梅花易数》起数，焦延寿《易林》，《协纪辨方书》，《葬书》《宅经》。画、批与白话，皆新作。')}),el('p',{text:T('卦供你静一静，想一想，不可据以定医药、断官司、投钱财。')}))))};
+
+/* ───── 去处 ───── */
+const VIEW={an:()=>an(),shi,qian,mei,zhi:a=>zhiv(a&&/^[0-5]{3}$/.test(a)?[...a].map(Number):null),g:a=>{const v=/^[6-9]{6}$/.test(a||'')?[...a].map(Number):null;if(!v)return an();const s=v.join(''),same=r=>r&&r.v&&r.v.join('')===s;return guav(v,same(cur)?cur:mem.xia.find(same)||{m:-1})},ce:a=>ce(+a||0),xia,li,pan,shan};
+const go=h=>{if(location.hash==='#'+h)show();else location.hash=h};
+const enter=()=>{if(!calm)main.animate([{transform:'translateX(-26px)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.7,.3,1)'})};
+let yi=0;                                                                                // 头一回进门不抢焦点
+const show=keep=>{cang();if(dlg.open)dlg.close();const[k,a]=(location.hash.slice(1)||'men').split('-'),f=VIEW[k],y=scrollY;if(k!=='an')ting=0;where={k:f?k:'men'};jj.classList.remove('shou');document.body.dataset.v=f?k:'men';for(const n of document.querySelectorAll('#qian a')){const on=n.hash==='#'+({shi:'an',qian:'an',mei:'an',zhi:'an',g:'an'}[k]||k);on?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current')}
+  if(!f){++live;main.hidden=true;gate.hidden=false;main.replaceChildren();paintGate();scrollTo(0,0);return}
+  gate.hidden=true;main.hidden=false;main.className='v-'+k;main.replaceChildren(...[f(a)].flat().filter(Boolean));if(keep===1)scrollTo(0,y);else{scrollTo(0,0);enter();if(yi)main.focus({preventScroll:true})}yi=1};
+/* ───── 语言：换一张表，重铺一遍；所问的事、看到哪里都留着 ───── */
+const QIAN={an:'案前',pan:'罗盘',li:'历书',ce:'易册',xia:'卦箧',shan:'下山'},MEN=gate.innerHTML;
+const mian=()=>{const h=$('#hui'),q=$('#qian');for(const a of q.querySelectorAll('a')){const t=QIAN[a.hash.slice(1)];a.replaceChildren(...(EN?[mo(t),el('span',{text:WEN.qian[a.hash.slice(1)]})]:[raw(F(t))]))}
+  q.setAttribute('aria-label',F(T('去处')));for(const[b,t]of[[jj,'讲解'],[yu,'语言']])b.firstElementChild.replaceChildren(...(EN?[mo(t),el('span',{text:T(t)})]:[raw(F(t))]));yu.setAttribute('aria-label',YU.l==='ying'?'Language':F('语言')+' Language');h.replaceChildren(raw(F('松下问卦')));if(EN)h.setAttribute('aria-label',T('松下问卦'));else h.removeAttribute('aria-label');document.title=EN?T('松下问卦')+' · 松下问卦':F('松下问卦');
+  gate.innerHTML=EN?WEN.men(F):F(MEN);menS='';for(const b of yx.children)b.setAttribute('aria-checked',String(b.dataset.l===YU.l))};
+const huan=async(l,first)=>{try{await YU.load(l)}catch(e){if(first)l='jian';else return false}
+  YU.mark(l);EN=l==='ying';YU.f=l==='fan'?FAN:s=>s;if(EN&&!window.YING)window.YING=YINGZ({S,CI,HAN});WEN=EN?YING:HAN;J=EN?JINGY:JING;mian();document.documentElement.dataset.hao=1;
+  if(!first){mem.yu=l;save();const t=$('#suowen');if(t)ask.q=t.value;show(1)}return true};
+const yk=on=>{yx.hidden=!on;yu.setAttribute('aria-expanded',String(on));if(on){cang();const r=yu.getBoundingClientRect();yx.style.left=Math.max(8,Math.min(document.documentElement.clientWidth-yx.offsetWidth-8,r.left+r.width/2-yx.offsetWidth/2))+'px';yx.querySelector('[aria-checked=true]').focus({preventScroll:true})}};
+yu.addEventListener('click',()=>yk(yx.hidden));
+yx.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;yk(false);yu.focus({preventScroll:true});if(b.dataset.l!==YU.l)huan(b.dataset.l)});
+yx.addEventListener('keydown',e=>{const a=[...yx.children],i=a.indexOf(document.activeElement),d={ArrowDown:1,ArrowUp:-1}[e.key];if(d){e.preventDefault();a[(i+d+a.length)%a.length].focus()}else if(e.key==='Escape'||e.key==='Tab'){yk(false);if(e.key==='Escape')yu.focus()}});
+document.addEventListener('pointerdown',e=>{if(!yx.hidden&&!yx.contains(e.target)&&!yu.contains(e.target))yk(false)});
+const start=async d=>{if(d&&d.ask)ask={...ask,...d.ask};if(d&&d.ting)ting=1;await huan(YU.l,1);
+  const w=document.createElement('canvas');w.width=w.height=192;{const q=w.getContext('2d'),r=INK.RNG(5);q.fillStyle='#c9b68d';q.fillRect(0,0,192,192);for(let i=0;i<192;i+=2){q.fillStyle=`rgba(70,48,18,${.03+r()*.045})`;q.fillRect(0,i,192,1);q.fillStyle=`rgba(255,240,205,${.02+r()*.04})`;q.fillRect(i,0,1,192)}for(let i=0;i<600;i++){q.fillStyle=`rgba(60,40,15,${r()*.08})`;q.fillRect(r()*192,r()*192,1+r()*5,.7)}}document.documentElement.style.setProperty('--juan',`url(${w.toDataURL()})`);
+  addEventListener('hashchange',()=>{if(mute){mute=0;return}show()});let tm=0,ow=innerWidth;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!gate.hidden)paintGate();else if(Math.abs(innerWidth-ow)>60&&!/^(shi|qian|mei|zhi)$/.test(document.body.dataset.v))show(1);ow=innerWidth},180)});
+  if(!location.hash||location.hash==='#men')show();else Promise.race([ziti(),new Promise(r=>setTimeout(r,2500))]).then(()=>show());setInterval(()=>{if(!gate.hidden)paintGate()},30000)};
+if(!mem.jj&&!calm)jj.classList.add('yao2');
+start({});
+}
