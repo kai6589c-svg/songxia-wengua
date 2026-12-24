@@ -1,14 +1,14 @@
 本目录字体都裁过字，只留页面用到的部分；文楷、Fondamento 两种裁后内里已改名，马善政、志莽行、佑字朴另补了几个缺字并改名。
 All fonts here are subsets of the originals listed below. The subsets of fonts with Reserved Font Names have been renamed.
 
-wenkai, wenkai2, wenkaif, wenkaif2, wenkaif3
+wenkai*, wenkai2*, wenkaif*, wenkaif2*, wenkaif3*
   Copyright 2021-2026 LXGW (https://github.com/lxgw/LxgwWenKai), with Reserved Font Name '霞鹜', '霞鶩', '落霞孤鹜', '落霞孤鶩' and 'LXGW'.
   Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
-mashan, mashanf
+mashan*, mashanf
   Copyright 2018 The MaShanZheng Project Authors (https://github.com/googlefonts/mashanzheng)
 zhimang
   Copyright 2018 The ZhiMangXing Project Authors (https://github.com/googlefonts/zhimangxing)
-yuji
+yuji*
   Copyright 2021 The Yuji Project Authors (https://github.com/Kinutafontfactory/Yuji)
 alegreya, alegreyai
   Copyright 2011 The Alegreya Project Authors (https://github.com/huertatipografica/Alegreya)
