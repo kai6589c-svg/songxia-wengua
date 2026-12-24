@@ -120,6 +120,27 @@ const zhou=(cv,n,o={})=>{const d=o.dpr||1.4,b=SUAN.KW[n-1],hx=document.createEle
   // 天杆与轴
   const wood=(x,y,w,h)=>{const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#2a1a10');g.addColorStop(.35,'#6d4a2e');g.addColorStop(.6,'#4a2f1c');g.addColorStop(1,'#1d110a');c.fillStyle=g;c.fillRect(x,y,w,h)};wood(4,6,Z.w-8,12);
   if(o.rod!==0){wood(6,Z.h-Z.rod,Z.w-12,Z.rod-4);wood(0,Z.h-Z.rod+3,12,Z.rod-10);wood(Z.w-12,Z.h-Z.rod+3,12,Z.rod-10)}return cv};
+/* 拓片：三比四一张。挂轴在一边，断语在一边，底下写明来处，盖一枚扫得开的红印。o.heng：英文横写，轴在左 */
+const MA='1fc89f7f.105b2541.174e635d.175ad85d.1745135d.10543041.1fd5557f.00015700.1f7daaaa.1f089e51.024b6500.0e2e573a.057bc8ac.1ea55351.12fdf0fc.1ca15382.13d9c98c.128d1775.14587df4.150a4612.16d7fdf7.001f9f1f.1fd8fb5c.10451713.1755c9f5.175a0e0f.175cf7fe.105051aa.1fd0c844'.split('.').map(h=>parseInt(h,16));
+const ta=(cv,n,o)=>{const w=1080,h=1440,d=1.25,p=new Ink(cv,w,h,n*17+3,{dpr:d});p.silk();p.weave(.8);const c=p.c,z=document.createElement('canvas'),sh=1180,sw=sh*Z.w/Z.h,y0=88,x0=o.heng?56:w-56-sw,L=o.heng?x0+sw+34:50,R=o.heng?w-48:x0-34,ink='rgba(29,24,19,.94)',dan='rgba(58,45,30,.95)';
+  zhou(z,n,{xiang:o.xiang,kuan:o.kuan,dpr:sw/Z.w*d});
+  {const k=w/23/28,t=14*k,q=new Path2D('M0 11.5H11.5V2.5H3.5V8.5H8V5.5M14 2.5H25.5V11.5H17.5V5.5H22V8.5M11.5 2.5H14M25.5 11.5H28');for(const y of[0,h-t]){c.fillStyle='#24383a';c.fillRect(0,y,w,t);c.fillStyle='#b39a5c';c.fillRect(0,y?y-1.6:t,w,1.6);for(let i=0;i<23;i++){c.save();c.translate(i*28*k,y?h:0);c.scale(k,y?-k:k);c.strokeStyle='rgba(159,179,164,.62)';c.lineWidth=1.1;c.stroke(q);c.restore()}}}
+  c.strokeStyle='#6b2a1c';c.lineWidth=2.4;c.beginPath();c.moveTo(x0+sw*.25,y0+8);c.lineTo(x0+sw/2,46);c.lineTo(x0+sw*.75,y0+8);c.stroke();
+  c.save();c.shadowColor='rgba(40,26,8,.42)';c.shadowBlur=14*d;c.shadowOffsetX=6*d;c.shadowOffsetY=9*d;c.drawImage(z,x0,y0,sw,sh);c.restore();
+  const yb=y0+sh,S=152,m=S/35;                                                             // 红印：站址
+  {const x=L,y=yb-S;c.fillStyle='#eadfbd';c.fillRect(x,y,S,S);c.strokeStyle='#8e2413';c.lineWidth=m;c.strokeRect(x+m/2,y+m/2,S-m,S-m);c.fillStyle='#8a2111';for(let r=0;r<29;r++)for(let k=0;k<29;k++)if(MA[r]>>28-k&1)c.fillRect(x+(k+3)*m,y+(r+3)*m,m+.3,m+.3)}
+  c.fillStyle=dan;c.textAlign='center';c.textBaseline='middle';c.font='29px Alegreya';if('letterSpacing'in c)c.letterSpacing='.6px';c.fillText(o.zhi,w/2,(yb+h-23)/2+6);if('letterSpacing'in c)c.letterSpacing='0px';
+  if(!o.heng){                                                                            // 断语逐句分列，不点句读
+    const P=o.duan.split(/[，。：；！？、]/).filter(Boolean),k=P.length,H=690,mx=Math.max(...P.map((t,i)=>[...t].length*1.04+i*.8)),s=Math.min(112,(R-L-(k-1)*12)/k,H/mx);let x=R-s/2;
+    c.fillStyle=ink;P.forEach((t,i)=>{shu(c,t,x,y0+18+i*.8*s,s,'MaShan',1.04);x-=s+12});
+    c.fillStyle=dan;o.xiao.forEach((t,i)=>shu(c,t,R-16-i*42,y0+18+H+36,26,'WenKai',1.08));
+    c.fillStyle=ink;shu(c,'松下问卦',(L+S+R)/2+4,yb-S+2,37,'MaShan',1.0);
+  }else{c.textAlign='left';c.textBaseline='alphabetic';const W=R-L,wrap=t=>{const o=[];let l='';for(const x of t.split(' ')){const q=l?l+' '+x:x;if(l&&c.measureText(q).width>W){o.push(l);l=x}else l=q}return[...o,l]};
+    let y=y0+36;const put=(t,f,g,col)=>{c.font=f;c.fillStyle=col;for(const l of wrap(t)){c.fillText(l,L,y);y+=g}};
+    for(const t of o.di)put(t,'27px Alegreya',36,dan);y+=10;put(o.ming,'39px Fondamento',42,ink);y-=4;put(o.py,'italic 28px Alegreya',34,dan);y+=52;
+    let s=60;for(;s>32;s-=2){c.font=`${s}px Fondamento`;const l=wrap(o.duan);if(l.length*s*1.1<=560&&l.every(x=>c.measureText(x).width<=W))break}put(o.duan,`${s}px Fondamento`,s*1.1,'#8e2413');y+=22;for(const t of o.xiao)put(t,'27px Alegreya',35,dan);
+    y=yb-S-62;let q=31;do c.font=`${q}px Fondamento`;while(c.measureText(o.zhan[0]).width>W&&--q>20);put(o.zhan[0],`${q}px Fondamento`,35,ink);y=yb-S-26;put(o.zhan[1],'italic 26px Alegreya',30,dan)}
+  return cv};
 /* 门前：主峰偏左，右上留白题字，右下留白写童子的话 */
 const men=(cv,w,h,o={})=>{const wide=w>h*1.05,p=new Ink(cv,w,h,11,{dpr:Math.min(o.dpr||2,wide?1.35:2)}),u=h/820;p.k=wide?Math.max(.62,u*1.02):Math.max(.6,w/520);p.silk();const X=t=>w*t,Y=t=>h*t;
   if(wide){const m=Math.min(X(.33),h*.72);
@@ -169,5 +190,5 @@ add({
 const JIE=[[97,174],[92,90],[141,58],[192,78],[184,170],[141,160]];
 /* 六爻：从下往上，一笔一画 */
 const yaoxiang=(cv,v,w=150,h=180,o={})=>bai(cv,w,h,p=>{const n=v.length,g=h/6.4;v.forEach((x,i)=>{const y=h-g*(i+.72),c=o.zhu?p.zhu:p.ink,a=w*(o.mark===0?.06:.16),b=w*(o.mark===0?.94:.84),m=(a+b)/2,q=(s,e)=>{const P=[];for(let j=0;j<=12;j++){const t=j/12;P.push([lerp(s,e,t),y+Math.sin(t*3+i)*g*.035-t*g*.05])}p.brush(P,{w:g*.44,a:.92,c,f:t=>.92+.08*Math.cos(t*TAU)-.10*t,j:.16,dry:.7})};x%2?q(a,b):(q(a,m-w*.07),q(m+w*.07,b));if(o.mark!==0&&(x===9||x===6)){const X=w*.93,r=g*.2;if(x===9){const O=p.oval(X,y,r,r,0,20);p.brush([...O,O[0]],{w:g*.09,a:.95,c:p.zhu,f:()=>1})}else{p.brush([[X-r,y-r],[X+r,y+r]],{w:g*.1,a:.95,c:p.zhu});p.brush([[X+r,y-r],[X-r,y+r]],{w:g*.1,a:.95,c:p.zhu})}}})},o.seed||7);
-return{W,H,Z,G,gua,zhou,men,xia,yin,bai,WU,JIE,yaoxiang,shu,zi,Ink}
+return{W,H,Z,G,gua,zhou,ta,men,xia,yin,bai,WU,JIE,yaoxiang,shu,zi,Ink}
 })();

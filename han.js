@@ -30,6 +30,11 @@ const o={...CI,
   lin:(a,b)=>`《易林》${S.MING[a-1]}之${S.MING[b-1]}`,bianzuo:n=>`变作《${S.MING[n-1]}》`,houtou:'事走到后头，是这个样子：',
   tiyong:x=>`${x.ti}为体，属${x.t}；${x.yong}为用，属${x.y}。${CI.ti[x.r]}`,hugua:n=>`中间藏着互卦《${S.MING[n-1]}》：`,
   laili:r=>r.k&&r.k+(r.by==='shi'?'，蓍草所得。':r.by==='qian'?'，铜钱所得。':'，梅枝所得。'),
+  songlai:r=>'旁人起的一卦，送来给你看。'+(r.m>=0?`问的是${CI.shi[r.m]}。`:''),
+  /* 拓片：题在画旁的字，存下来的名字，分享时说的话 */
+  tap:(n,b,r)=>({xiao:[`第${han(n)}卦　${S.quan(b)}`,r.m>=0?`占${CI.shi[r.m]}`:'']}),taname:n=>`松下问卦 ${S.MING[n-1]}`,fenx:(n,d)=>`《${S.MING[n-1]}》：${d}`,
+  /* 验辞 */
+  yanri:t=>{const d=new Date(t),l=S.lunar(d.getFullYear(),d.getMonth()+1,d.getDate());return l?`${S.gz(l.y-4)}年${l.name}补记。`:''},
   /* 易册、卦箧 */
   di:(n,b)=>`第${han(n)}卦　${S.quan(b)}`,
   qianm:r=>r.v?S.MING[S.NUM[S.ben(r.v)]-1]+(S.zhi(r.v)!==S.ben(r.v)?'之'+S.MING[S.NUM[S.zhi(r.v)]-1]:''):S.LR[r.r[2]],wenshi:m=>'问'+CI.shi[m],qiank:r=>r.k+(r.v?'':'，掐指'),

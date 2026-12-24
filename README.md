@@ -4,17 +4,21 @@ https://kai6589c-svg.github.io/songxia-wengua/
 
 一处中式问卦的所在，水墨长卷模样。叩门进来，听过三条规矩，写下要问的事，从案上取一样东西起卦。
 
-- **案前**：蓍草、铜钱、梅花易数、掐指，四种起法
+- **案前**：蓍草、铜钱、梅花易数、掐指，四种起法；得了卦可以拓一份，存成图或送人
 - **罗盘**：按生年看八宅方位
 - **历书**：今日干支、宜忌、节气、十二时辰，也可择日
 - **易册**：六十四卦，一卦一幅画，一段批
-- **卦箧**：起过的卦收在这里，只存在看客自己的浏览器里
+- **卦箧**：起过的卦收在这里，只存在看客自己的浏览器里；事情过后，可以补一句后来如何
 
-有简体、繁體、English 三种，随浏览器的语言自动换，也可以自己挑。
+有简体、繁體、English 三种，随浏览器的语言自动换，也可以自己挑。要指定一种，用这三个网址：
+
+- 简体：https://kai6589c-svg.github.io/songxia-wengua/zh/
+- 繁體：https://kai6589c-svg.github.io/songxia-wengua/zh-hant/
+- English: https://kai6589c-svg.github.io/songxia-wengua/en/
 
 ## In English
 
-*Asking Beneath the Pines* is an I Ching reading set inside a Chinese ink scroll. Cast with yarrow stalks, three coins, plum blossom numerology or the finger count. There is also a feng shui compass, a daily almanac and an album of the 64 hexagrams. The site follows your browser's language: Simplified Chinese, Traditional Chinese or English. Your readings stay in your own browser.
+*Asking Beneath the Pines* is an I Ching reading set inside a Chinese ink scroll. Cast with yarrow stalks, three coins, plum blossom numerology or the finger count. There is also a feng shui compass, a daily almanac and an album of the 64 hexagrams. The site follows your browser's language, or go straight to the English version: https://kai6589c-svg.github.io/songxia-wengua/en/. Your readings stay in your own browser, and you can come back later to note what came of each one.
 
 ## 说明
 
